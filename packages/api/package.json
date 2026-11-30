@@ -54,7 +54,7 @@
 		"@types/ws": "^8.18.2",
 		"@vladfrangu/async_event_emitter": "2.4.7",
 		"cookie-es": "^1.2.2",
-		"tldts": "^7.5.5",
+		"tldts": "^7.6.4",
 		"undici": "^7.30.2"
 	},
 	"repository": {
