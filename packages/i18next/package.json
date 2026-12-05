@@ -44,16 +44,15 @@
 		"build:types:cleanup": "tsx ../../scripts/clean-register-imports.mts",
 		"build:rename-cjs-register": "tsx ../../scripts/rename-cjs-register.mts",
 		"typecheck": "tsc -b src",
-		"docs": "typedoc-json-parser",
 		"prepack": "yarn build",
 		"bump": "cliff-jumper",
 		"check-update": "cliff-jumper --dry-run"
 	},
 	"dependencies": {
-		"@sapphire/utilities": "^3.18.3",
+		"@sapphire/utilities": "^4.0.0",
 		"@skyra/i18next-backend": "^2.0.6",
-		"chokidar": "^4.0.3",
-		"i18next": "^25.8.18"
+		"chokidar": "^6.0.0",
+		"i18next": "^27.2.11"
 	},
 	"repository": {
 		"type": "git",
@@ -64,8 +63,8 @@
 		"dist/"
 	],
 	"engines": {
-		"node": ">=v18",
-		"npm": ">=7"
+		"node": ">=v24.0.0",
+		"npm": ">=11.0.0"
 	},
 	"keywords": [
 		"sapphiredev",
@@ -88,11 +87,9 @@
 	"devDependencies": {
 		"@favware/cliff-jumper": "^6.1.0",
 		"@favware/rollup-type-bundler": "^4.0.0",
-		"concurrently": "^9.2.5",
-		"tsup": "^8.5.1",
+		"concurrently": "^10.1.0",
+		"tsup": "^9.0.0",
 		"tsx": "^4.23.15",
-		"typedoc": "^0.28.14",
-		"typedoc-json-parser": "^10.2.0",
-		"typescript": "~5.9.3"
+		"typescript": "~6.0.3"
 	}
 }
