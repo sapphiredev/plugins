@@ -1,21 +1,21 @@
-import { Queue, type JobState, type QueueOptions, type Job } from 'bullmq';
+import type { Queue, JobState, QueueOptions, Job } from 'bullmq';
 import type { ScheduledTaskCustomJobOptions } from '../structures/ScheduledTask';
 
 /**
  * Options for a scheduled task handler.
  */
 export interface ScheduledTaskHandlerOptions {
-	queue?: string;
 	bull: QueueOptions;
+	queue?: string;
 }
 
 /**
  * Options for listing repeated scheduled tasks.
  */
 export interface ScheduledTaskListRepeatedOptions {
-	start?: number;
-	end?: number;
 	asc?: boolean;
+	end?: number;
+	start?: number;
 }
 
 /**
@@ -31,10 +31,9 @@ export interface ScheduledTaskListOptions extends ScheduledTaskListRepeatedOptio
 export type BullClient = Queue<unknown>;
 
 /**
- * The return type of the `getRepeatableJobs` method of a Bull client.
- * If the return type of `getRepeatableJobs` is a Promise, this type extracts the resolved type.
+ * The scheduler records returned by the BullMQ client.
  */
-export type ScheduledTaskListRepeatedReturnType = ReturnType<BullClient['getRepeatableJobs']> extends Promise<infer U> ? U : never;
+export type ScheduledTaskListRepeatedReturnType = Awaited<ReturnType<BullClient['getJobSchedulers']>>;
 
 /**
  * Options for a scheduled task.
@@ -42,9 +41,9 @@ export type ScheduledTaskListRepeatedReturnType = ReturnType<BullClient['getRepe
 export type ScheduledTasksTaskOptions = {
 	repeated: boolean;
 } & (
-	| { delay: number; interval?: never; pattern?: never; timezone?: never; customJobOptions?: ScheduledTaskCustomJobOptions }
-	| { delay?: never; interval: number; pattern?: never; timezone?: never; customJobOptions?: ScheduledTaskCustomJobOptions }
-	| { delay?: never; interval?: never; pattern: string; timezone: string; customJobOptions?: ScheduledTaskCustomJobOptions }
+	| { customJobOptions?: ScheduledTaskCustomJobOptions; delay: number; interval?: never; pattern?: never; timezone?: never }
+	| { customJobOptions?: ScheduledTaskCustomJobOptions; delay?: never; interval: number; pattern?: never; timezone?: never }
+	| { customJobOptions?: ScheduledTaskCustomJobOptions; delay?: never; interval?: never; pattern: string; timezone: string }
 );
 
 /**
@@ -63,7 +62,6 @@ export interface ScheduledTaskCreateRepeatedTask {
  * @remarks
  * - If the type is `never` or `undefined`, that means that there is no payload associated with that task.
  * - If the type is a union that contains `undefined`, then the payload will be optional.
- *
  * @example
  * ```typescript
  * declare module '@sapphire/plugin-scheduled-tasks' {
@@ -84,6 +82,7 @@ export interface ScheduledTaskCreateRepeatedTask {
  * }
  * ```
  */
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type, @typescript-eslint/no-empty-interface
 export interface ScheduledTasks {}
 
 /**
