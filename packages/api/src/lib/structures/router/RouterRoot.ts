@@ -12,7 +12,7 @@ export class RouterRoot extends RouterBranch {
 	/**
 	 * Adds a route to the branch
 	 *
-	 * @param route The route to add
+	 * @param route - The route to add
 	 * @returns The node the route was added to
 	 */
 	public add(route: Route): RouterNode {
@@ -22,14 +22,13 @@ export class RouterRoot extends RouterBranch {
 	/**
 	 * Removes a route from the branch
 	 *
-	 * @param route The route to remove
+	 * @param route - The route to remove
 	 * @returns Whether or not the route was removed
 	 */
 	public remove(route: Route): boolean {
 		return this._remove(route.path, 0, route);
 	}
 
-	// eslint-disable-next-line @typescript-eslint/class-literal-property-style
 	public override get path(): string {
 		return '';
 	}

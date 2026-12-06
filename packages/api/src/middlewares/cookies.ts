@@ -3,6 +3,7 @@ import { CookieStore } from '../lib/structures/api/CookieStore';
 
 export class PluginMiddleware extends Middleware {
 	private readonly production: boolean = process.env.NODE_ENV === 'production';
+
 	private readonly domainOverwrite: string | null;
 
 	public constructor(context: Middleware.LoaderContext) {

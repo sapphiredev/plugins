@@ -12,7 +12,7 @@ export class ApiRequest extends IncomingMessage {
 	/**
 	 * The query parameters.
 	 */
-	public query: Record<string, string | string[]> = {};
+	public query: Record<string, string[] | string> = {};
 
 	/**
 	 * The URI parameters.
@@ -38,7 +38,7 @@ export class ApiRequest extends IncomingMessage {
 	 * - `RouterNode`: The router handler has been executed and a node matched
 	 *   the request.
 	 *
-	 * @since 7.0.0
+	 * Available since 7.0.0.
 	 */
 	public routerNode?: RouterNode | null;
 
@@ -52,7 +52,7 @@ export class ApiRequest extends IncomingMessage {
 	 * - `Route`: The router handler has been executed and a route matched the
 	 *   request.
 	 *
-	 * @since 7.0.0
+	 * Available since 7.0.0.
 	 */
 	public route?: Route | null;
 
@@ -87,10 +87,9 @@ export class ApiRequest extends IncomingMessage {
 	 * ```typescript
 	 * const body = await request.readBody();
 	 * ```
-	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBody(): Promise<unknown> {
+	public async readBody(): Promise<unknown> {
 		return this.#isFormContentType ? this.readBodyFormData() : this.readBodyJson();
 	}
 
@@ -99,7 +98,7 @@ export class ApiRequest extends IncomingMessage {
 	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBodyArrayBuffer(): Promise<ArrayBuffer> {
+	public async readBodyArrayBuffer(): Promise<ArrayBuffer> {
 		return this.asWeb().arrayBuffer();
 	}
 
@@ -108,7 +107,7 @@ export class ApiRequest extends IncomingMessage {
 	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBodyBlob(): Promise<Blob> {
+	public async readBodyBlob(): Promise<Blob> {
 		return this.asWeb().blob();
 	}
 
@@ -121,10 +120,9 @@ export class ApiRequest extends IncomingMessage {
 	 *
 	 * - `application/x-www-form-urlencoded`
 	 * - `multipart/form-data`
-	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBodyFormData(): Promise<FormData> {
+	public async readBodyFormData(): Promise<FormData> {
 		return this.asWeb().formData(); // NOSONAR
 	}
 
@@ -134,7 +132,7 @@ export class ApiRequest extends IncomingMessage {
 	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBodyJson(): Promise<unknown> {
+	public async readBodyJson(): Promise<unknown> {
 		return this.asWeb().json();
 	}
 
@@ -143,49 +141,49 @@ export class ApiRequest extends IncomingMessage {
 	 *
 	 * @returns The result of the body parsing
 	 */
-	public readBodyText(): Promise<string> {
+	public async readBodyText(): Promise<string> {
 		return this.asWeb().text();
 	}
 
 	/**
 	 * Identical to {@link ApiRequest.readBody}, but it validates the result.
 	 *
-	 * @param validator The validator function to use on the body parsing result
+	 * @param validator - The validator function to use on the body parsing result
 	 * @returns The validated body
 	 */
-	public readValidatedBody<Type>(validator: ValidatorFunction<unknown, Type>) {
-		return this.readBody().then(validator);
+	public async readValidatedBody<Type>(validator: ValidatorFunction<unknown, Type>) {
+		return validator(await this.readBody());
 	}
 
 	/**
 	 * Identical to {@link ApiRequest.readBodyFormData}, but it validates the
 	 * result.
 	 *
-	 * @param validator The validator function to use on the body parsing result
+	 * @param validator - The validator function to use on the body parsing result
 	 * @returns The validated body
 	 */
-	public readValidatedBodyFormData<Type>(validator: ValidatorFunction<FormData, Type>) {
-		return this.readBodyFormData().then(validator);
+	public async readValidatedBodyFormData<Type>(validator: ValidatorFunction<FormData, Type>) {
+		return validator(await this.readBodyFormData());
 	}
 
 	/**
 	 * Identical to {@link ApiRequest.readBodyJson}, but it validates the result.
 	 *
-	 * @param validator The validator function to use on the body parsing result
+	 * @param validator - The validator function to use on the body parsing result
 	 * @returns The validated body
 	 */
-	public readValidatedBodyJson<Type>(validator: ValidatorFunction<unknown, Type>) {
-		return this.readBodyJson().then(validator);
+	public async readValidatedBodyJson<Type>(validator: ValidatorFunction<unknown, Type>) {
+		return validator(await this.readBodyJson());
 	}
 
 	/**
 	 * Identical to {@link ApiRequest.readBodyText}, but it validates the result.
 	 *
-	 * @param validator The validator function to use on the body parsing result
+	 * @param validator - The validator function to use on the body parsing result
 	 * @returns The validated body
 	 */
-	public readValidatedBodyText<Type>(validator: ValidatorFunction<string, Type>) {
-		return this.readBodyText().then(validator);
+	public async readValidatedBodyText<Type>(validator: ValidatorFunction<string, Type>) {
+		return validator(await this.readBodyText());
 	}
 }
 

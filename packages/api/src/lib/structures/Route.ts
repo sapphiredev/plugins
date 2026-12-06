@@ -6,7 +6,7 @@ import type { MethodName } from './http/HttpMethods';
 import { RouterRoot } from './router/RouterRoot';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  *
  * @example A simple GET route that returns a JSON response:
  * ```typescript
@@ -24,7 +24,6 @@ import { RouterRoot } from './router/RouterRoot';
  * $ curl http://localhost:4000/hello
  * {"message":"Hello, World!"}
  * ```
- *
  * @example A simple POST route that reads the body and returns it:
  * ```typescript
  * // echo.post.ts
@@ -83,7 +82,7 @@ export abstract class Route<Options extends Route.Options = Route.Options> exten
 
 		this.path = path;
 		this.methods = methods;
-		this.maximumBodyLength = options.maximumBodyLength ?? api.maximumBodyLength ?? 1024 * 1024 * 50;
+		this.maximumBodyLength = options.maximumBodyLength ?? api.maximumBodyLength ?? 1_024 * 1_024 * 50;
 	}
 
 	public abstract run(request: Route.Request, response: Route.Response): Awaitable<unknown>;
@@ -91,11 +90,29 @@ export abstract class Route<Options extends Route.Options = Route.Options> exten
 
 export interface RouteOptions extends Piece.Options {
 	/**
+	 * (RFC 7230 3.3.2) The maximum decimal number of octets.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue this.context.server.options.maximumBodyLength ?? 1024 * 1024 * 50
+	 */
+	maximumBodyLength?: number;
+
+	/**
+	 * The methods this route accepts.
+	 *
+	 * Available since 7.0.0.
+	 *
+	 * @defaultValue The method defined in the piece name, or none if not set.
+	 */
+	methods?: readonly MethodName[];
+
+	/**
 	 * The route the piece should represent.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 *
 	 * @defaultValue The filesystem-based path, or the name if the location is virtual.
-	 *
 	 * @example
 	 * ```typescript
 	 * '/users'
@@ -108,27 +125,9 @@ export interface RouteOptions extends Piece.Options {
 	 * ```
 	 */
 	route?: string;
-
-	/**
-	 * (RFC 7230 3.3.2) The maximum decimal number of octets.
-	 * @since 1.0.0
-	 *
-	 * @defaultValue this.context.server.options.maximumBodyLength ?? 1024 * 1024 * 50
-	 */
-	maximumBodyLength?: number;
-
-	/**
-	 * The methods this route accepts.
-	 * @since 7.0.0
-	 *
-	 * @defaultValue The method defined in the piece name, or none if not set.
-	 */
-	methods?: readonly MethodName[];
 }
 
-export namespace Route {
-	/** @deprecated Use {@linkcode LoaderContext} instead. */
-	export type Context = LoaderContext; // NOSONAR
+export declare namespace Route {
 	export type LoaderContext = Piece.LoaderContext<'routes'>;
 	export type Options = RouteOptions;
 	export type JSON = Piece.JSON;
