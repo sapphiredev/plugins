@@ -1,12 +1,13 @@
 {
 	"name": "root-plugins",
+	"type": "module",
 	"private": true,
 	"workspaces": [
 		"packages/*"
 	],
 	"scripts": {
 		"clean": "rimraf \"packages/**/dist\"",
-		"lint": "eslint packages --ext mjs,js,ts,tsx --fix",
+		"lint": "eslint packages --fix",
 		"format": "prettier --write \"packages/**/{src,tests,scripts}/**/*.{mjs,ts,js}\"",
 		"test": "vitest run",
 		"build": "yarn workspaces foreach -Atpi --topological-dev --exclude root-plugins run build",
@@ -19,7 +20,6 @@
 		"@commitlint/config-conventional": "^21.3.0",
 		"@favware/cliff-jumper": "^6.1.0",
 		"@favware/npm-deprecate": "^2.0.0",
-		"@favware/rollup-type-bundler": "^4.0.0",
 		"@sapphire/eslint-config": "^6.0.0",
 		"@sapphire/framework": "^6.0.0",
 		"@sapphire/pieces": "^5.0.2",
@@ -29,23 +29,15 @@
 		"@sapphire/utilities": "^4.0.0",
 		"@types/node": "^24.19.4",
 		"@types/ws": "^8.18.2",
-		"@typescript-eslint/eslint-plugin": "^8.74.0",
-		"@typescript-eslint/parser": "^8.74.0",
 		"@vitest/coverage-v8": "^5.1.2",
-		"concurrently": "^10.1.0",
 		"cz-conventional-changelog": "^5.0.0",
 		"discord-api-types": "^0.38.62",
 		"discord.js": "^14.28.1",
-		"esbuild-plugin-file-path-extensions": "^2.1.4",
-		"esbuild-plugin-version-injector": "^1.2.1",
 		"eslint": "^10.16.0",
-		"eslint-config-prettier": "^10.1.9",
-		"eslint-plugin-prettier": "^5.5.7",
 		"lint-staged": "^17.6.3",
 		"prettier": "^3.10.2",
 		"rimraf": "^6.1.4",
-		"tsup": "^9.0.0",
-		"tsx": "^4.23.15",
+		"tsdown": "^0.23.8",
 		"typescript": "~6.0.3",
 		"vite": "^8.4.1",
 		"vitest": "^5.1.2"
@@ -55,7 +47,7 @@
 		"url": "git+https://github.com/sapphiredev/plugins.git"
 	},
 	"engines": {
-		"node": ">=v24.0.0",
+		"node": ">=24.0.0",
 		"npm": ">=11.0.0"
 	},
 	"commitlint": {
@@ -65,7 +57,7 @@
 	},
 	"lint-staged": {
 		"*": "prettier --ignore-unknown --write",
-		"*.{mjs,js,ts}": "eslint --fix --ext mjs,js,ts"
+		"*.{mjs,js,ts}": "eslint --fix"
 	},
 	"config": {
 		"commitizen": {
