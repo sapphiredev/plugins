@@ -1,14 +1,14 @@
 import './index';
 
 import { Plugin, postLogin, preInitialization, SapphireClient } from '@sapphire/framework';
-import { Utilities } from './index';
+import { Utilities } from './lib/Utilities';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class UtilitiesPlugin extends Plugin {
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override [preInitialization](this: SapphireClient): void {
 		this.utilities = new Utilities();
@@ -16,7 +16,7 @@ export class UtilitiesPlugin extends Plugin {
 	}
 
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override [postLogin](this: SapphireClient): void {
 		const pieces = this.utilities.store;
