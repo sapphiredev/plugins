@@ -7,30 +7,27 @@
 **Plugin for <a href="https://github.com/sapphiredev/framework">@sapphire/framework</a> to support i18next based internationalization.**
 
 [![GitHub](https://img.shields.io/github/license/sapphiredev/plugins)](https://github.com/sapphiredev/plugins/blob/main/LICENSE.md)
-[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-in17n?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-in17n)
-[![npm](https://img.shields.io/npm/v/@sapphire/plugin-in17n?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/@sapphire/plugin-in17n)
+[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-i18next?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-i18next)
+[![npm](https://img.shields.io/npm/v/@sapphire/plugin-i18next?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/@sapphire/plugin-i18next)
 
 </div>
 
 ## Description
 
-An implementation of i18next's [filesystem backend] for Sapphire. It allows you to use a JSON-based `languages` directory to add internationalization for your bot using `SapphireClient`'s `fetchLanguage` hook and a custom message extension, adding features such as `sendTranslated` and `resolveKey`.
-
-[filesystem backend]: https://github.com/i18next/i18next-fs-backend
+Organize translations as JSON files under `languages/<locale>/` and use i18next to translate responses for messages and interactions. For example, `languages/en-US/commands/ping.json` defines the `commands/ping` namespace for US English.
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   Framework agnostic
--   Includes convenience register for discord.js
+- Choose a locale with `i18n.fetchLanguage`, or fall back to the guild's preferred locale, the configured default, then `en-US`.
+- Use `resolveKey` for a single translation or `fetchT` for a translation function bound to the target's locale.
+- Localize Discord command names, descriptions, and choices with the builder helpers. Set `i18n.hmr.enabled` to `true` to reload changed translation files during development.
 
 ## Installation
 
 `@sapphire/plugin-i18next` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
--   [`discord.js`](https://www.npmjs.com/package/discord.js)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`discord.js`](https://www.npmjs.com/package/discord.js)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -60,7 +57,7 @@ The basic structure of a translation file is as follows:
 }
 ```
 
-The `resolveKey` function can be used anywhere to get translated text by its key. In this example, it is used in a method to send a message.
+Pass the message or interaction to `resolveKey` so the plugin can choose the locale. Interpolation values go in the third argument:
 
 ```typescript
 import { resolveKey } from '@sapphire/plugin-i18next';
@@ -76,56 +73,12 @@ export class PingCommand extends Command {
 	}
 
 	public async messageRun(message: Message) {
-		await message.channel.send(await resolveKey('commands/ping:success'));
+		await message.reply(await resolveKey(message, 'commands/ping:success_with_args', { latency: message.client.ws.ping }));
 	}
 }
 ```
 
-`sendLocalized` will send translated text resolved from a key to a specified channel.
-
-```typescript
-import { sendLocalized } from '@sapphire/plugin-i18next';
-import { Command } from '@sapphire/framework';
-
-import type { Message } from 'discord.js';
-
-export class PingCommand extends Command {
-	public constructor(context: Command.LoaderContext, options: Command.Options) {
-		super(context, {
-			...options,
-			description: 'ping pong'
-		});
-	}
-
-	public async messageRun(message: Message) {
-		await sendLocalized(message, 'commands/ping:success');
-	}
-}
-```
-
-`editLocalized` edits a message, replacing its content with translated text resolved from its key.
-
-```typescript
-import { editLocalized } from '@sapphire/plugin-i18next';
-import { Command } from '@sapphire/framework';
-
-import type { Message } from 'discord.js';
-
-export class PingCommand extends Command {
-	public constructor(context: Command.LoaderContext, options: Command.Options) {
-		super(context, {
-			...options,
-			description: 'ping pong'
-		});
-	}
-
-	public async messageRun(message: Message) {
-		await editLocalized(message, 'commands/ping:success_args', { latency: ws.ping });
-	}
-}
-```
-
-`fetchLanguage` returns the guild-specific language that the client is using.
+`fetchLanguage` returns the resolved locale without translating a key.
 
 ```typescript
 import { fetchLanguage } from '@sapphire/plugin-i18next';
