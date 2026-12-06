@@ -18,7 +18,6 @@ node_modules/
 # Build Artifacts
 dist/
 build/
-docs/
 test_out/
 *.tsbuildinfo
 *.zip
@@ -28,7 +27,6 @@ test_out/
 *.7z
 *.rar
 *.tgz
-
 # Ignore heapsnapshot and log files
 *.heapsnapshot
 *.log
