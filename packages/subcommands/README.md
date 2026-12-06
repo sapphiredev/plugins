@@ -14,22 +14,21 @@
 
 ## Description
 
-Subcommands are a way to split 1 command into multiple. This can in particular be very useful for configuration commands with subcommands such as `set`, `reset` and `remove`.
+Dispatch related actions from one command. For example, a configuration command can route `set`, `reset`, and `remove` to separate methods without making each action its own command piece.
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   Type generics for easy extension in TypeScript
--   Input/Output mapping
+- Map message and chat input subcommands to named methods or callbacks, and organize them into groups.
+- Choose a default message subcommand when no subcommand name is given.
+- Apply permissions, cooldowns, and other preconditions per subcommand rather than to the entire command.
 
 ## Installation
 
 `@sapphire/plugin-subcommands` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
--   [`@sapphire/utilities`](https://www.npmjs.com/package/@sapphire/utilities)
--   [`discord.js`](https://www.npmjs.com/package/discord.js)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/utilities`](https://www.npmjs.com/package/@sapphire/utilities)
+- [`discord.js`](https://www.npmjs.com/package/discord.js)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -41,17 +40,9 @@ npm install @sapphire/plugin-subcommands @sapphire/framework @sapphire/utilities
 
 ## Usage
 
-Start by importing the registration file in your project to use the plugins error loggers:
-
-**JavaScript**
+Import the registration entry point before creating the client to load the subcommand cooldown precondition and error listeners:
 
 ```js
-require('@sapphire/plugin-subcommands/register');
-```
-
-**TypeScript**
-
-```typescript
 import '@sapphire/plugin-subcommands/register';
 ```
 
@@ -62,7 +53,7 @@ _With TypeScript:_
 import { Subcommand } from '@sapphire/plugin-subcommands';
 import { ApplyOptions } from '@sapphire/decorators';
 import type { Args } from '@sapphire/framework';
-import type { Message, CommandInteraction } from 'discord.js';
+import type { Message } from 'discord.js';
 
 // Using ApplyOptions decorator makes it easy to configure
 @ApplyOptions<Subcommand.Options>({
@@ -92,21 +83,21 @@ export class UserCommand extends Subcommand {
 
 	public async messageList(message: Message, args: Args) {}
 
-	public async chatInputAdd(interaction: Subcommand.ChatInputInteraction) {}
+	public async chatInputAdd(interaction: Subcommand.ChatInputCommandInteraction) {}
 
-	public async chatInputRemove(interaction: Subcommand.ChatInputInteraction) {}
+	public async chatInputRemove(interaction: Subcommand.ChatInputCommandInteraction) {}
 
-	public async chatInputList(interaction: Subcommand.ChatInputInteraction) {}
+	public async chatInputList(interaction: Subcommand.ChatInputCommandInteraction) {}
 }
 ```
 
 _With JavaScript:_
 
 ```javascript
-const { Subcommand } = require('@sapphire/plugin-subcommands');
+import { Subcommand } from '@sapphire/plugin-subcommands';
 
 // Extend `Subcommand` instead of `Command`
-module.exports = class UserCommand extends Subcommand {
+export class UserCommand extends Subcommand {
 	constructor(context, options) {
 		super(context, {
 			...options,
@@ -141,7 +132,7 @@ module.exports = class UserCommand extends Subcommand {
 	async chatInputRemove(interaction) {}
 
 	async chatInputList(interaction) {}
-};
+}
 ```
 
 For more documentation please refer to [guide](https://www.sapphirejs.dev/docs/Guide/plugins/Subcommands/getting-started)

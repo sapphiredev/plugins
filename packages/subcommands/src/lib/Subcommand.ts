@@ -40,7 +40,8 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 > {
 	/**
 	 * The preconditions to be run for each specified subcommand.
-	 * @since 4.1.0
+	 *
+	 * Available since 4.1.0.
 	 */
 	public readonly subcommandPreconditions = new Map<string, PreconditionContainerArray>();
 
@@ -231,6 +232,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 
 	/**
 	 * Whether this command has message-based subcommands or not
+	 *
 	 * @returns `true` if this command has message-based subcommands, otherwise `false`
 	 */
 	public override supportsMessageCommands(): this is MessageCommand {
@@ -239,6 +241,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 
 	/**
 	 * Whether this command has chat input subcommands or not
+	 *
 	 * @returns `true` if this command has chat input subcommands, otherwise `false`
 	 */
 	public override supportsChatInputCommands(): this is ChatInputCommand {
@@ -309,7 +312,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 			args.next();
 
 			// If we matched with a subcommand in a group we need to skip 1 more arg
-			let subcommandGroupName: string | undefined = undefined;
+			let subcommandGroupName: string | undefined;
 			if (matchedWithGroupedSubcommand) {
 				subcommandGroupName = subcommandOrGroup.unwrap();
 				args.next();
@@ -321,7 +324,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 		// No subcommand matched, let's try to run default, if any:
 		if (defaultCommand) {
 			// If we matched with a subcommand in a group we need to skip 1 the group name
-			let subcommandGroupName: string | undefined = undefined;
+			let subcommandGroupName: string | undefined;
 			if (matchedWithGroupedSubcommand) {
 				subcommandGroupName = subcommandOrGroup.unwrap();
 				args.next();
@@ -387,7 +390,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 		});
 	}
 
-	#getCommandPrefix(content: string, prefix: string | RegExp): string {
+	#getCommandPrefix(content: string, prefix: RegExp | string): string {
 		return typeof prefix === 'string' ? prefix : prefix.exec(content)![0];
 	}
 
@@ -468,6 +471,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 			}
 		});
 
+		// eslint-disable-next-line promise/prefer-await-to-callbacks
 		result.inspectErr((error) => this.container.client.emit(SubcommandPluginEvents.MessageSubcommandError, error, payload));
 	}
 
@@ -515,7 +519,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 						});
 					}
 
-					result = await Reflect.apply(cast<this['chatInputRun']>(method), this, [interaction, context]);
+					result = await Reflect.apply(cast<NonNullable<Command['chatInputRun']>>(method), this, [interaction, context]);
 				} else {
 					result = await subcommand.chatInputRun(interaction, context);
 				}
@@ -531,6 +535,7 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 			}
 		});
 
+		// eslint-disable-next-line promise/prefer-await-to-callbacks
 		result.inspectErr((error) => this.container.client.emit(SubcommandPluginEvents.ChatInputSubcommandError, error, payload));
 	}
 
@@ -552,18 +557,18 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 		return { mapping: foundDefault, defaultMatch: true } as const;
 	}
 
-	#supportsCommandType(commandType: 'messageRun' | 'chatInputRun'): boolean {
+	#supportsCommandType(commandType: 'chatInputRun' | 'messageRun'): boolean {
 		return this.parsedSubcommandMappings.some((mapping) => {
 			if (mapping.type === 'group') {
 				return mapping.entries.some((groupCommand) => Reflect.has(groupCommand, commandType));
 			}
+
 			return Reflect.has(mapping, commandType);
 		});
 	}
 }
 
 export interface SubcommandOptions extends Command.Options {
-	subcommands?: SubcommandMappingArray;
 	/**
 	 * Whether to add aliases for subcommands with dashes in them
 	 *
@@ -571,17 +576,17 @@ export interface SubcommandOptions extends Command.Options {
 	 *
 	 * For subcommands groups both the group itself and all subcommands within the group will have dashless aliases added.
 	 *
-	 * @since 3.0.0
-	 * @default false
+	 * Available since 3.0.0.
+	 *
+	 * @defaultValue `false`
 	 */
 	generateDashLessAliases?: boolean;
+	subcommands?: SubcommandMappingArray;
 }
 
-export namespace Subcommand {
+export declare namespace Subcommand {
 	export type Options = SubcommandOptions;
 	export type JSON = Command.JSON;
-	/** @deprecated Use {@linkcode LoaderContext} instead. */
-	export type Context = LoaderContext;
 	export type LoaderContext = Command.LoaderContext;
 	export type RunInTypes = Command.RunInTypes;
 	export type ChatInputCommandInteraction<Cached extends CacheType = CacheType> = Command.ChatInputCommandInteraction<Cached>;

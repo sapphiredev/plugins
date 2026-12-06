@@ -1,4 +1,4 @@
-import { AllFlowsPrecondition, BucketScope, Command, CorePreconditions } from '@sapphire/framework';
+import { type Command, type CorePreconditions, AllFlowsPrecondition, BucketScope } from '@sapphire/framework';
 import { RateLimitManager } from '@sapphire/ratelimits';
 import {
 	TimestampStyles,
@@ -8,24 +8,30 @@ import {
 	type ContextMenuCommandInteraction,
 	type Message
 } from 'discord.js';
-import { Subcommand } from '../lib/Subcommand';
+import type { Subcommand } from '../lib/Subcommand';
 import { SubcommandIdentifiers } from '../lib/types/Enums';
 
 /**
  * The context for the subcommand cooldown precondition
- * @since 5.1.0
+ *
+ * Available since 5.1.0.
  */
 export interface PluginSubcommandCooldownPreconditionContext extends CorePreconditions.CooldownContext {
-	/** The name of the subcommand */
-	subcommandMethodName: string;
-	/** The name of the subcommand group, if any */
+	/**
+	 * The name of the subcommand group, if any
+	 */
 	subcommandGroupName?: string;
+	/**
+	 * The name of the subcommand
+	 */
+	subcommandMethodName: string;
 }
 
 /**
  * The subcommand cooldown precondition. This differs from the cooldown precondition in framework by using a separate
  * bucket as well as resolving the id differently to ensure it is specific to a subcommand.
- * @since 5.1.0
+ *
+ * Available since 5.1.0.
  */
 export class PluginPrecondition extends AllFlowsPrecondition {
 	public subcommandBuckets = new WeakMap<Subcommand, RateLimitManager<string>>();
@@ -81,7 +87,7 @@ export class PluginPrecondition extends AllFlowsPrecondition {
 		if (rateLimit.limited) {
 			const remaining = rateLimit.remainingTime;
 
-			const nextAvailable = time(Math.floor(rateLimit.expires / 1000), TimestampStyles.RelativeTime);
+			const nextAvailable = time(Math.floor(rateLimit.expires / 1_000), TimestampStyles.RelativeTime);
 			return this.error({
 				identifier: SubcommandIdentifiers.SubcommandPreconditionCooldown,
 				message: `There is a cooldown in effect for this ${commandType} subcommand. It'll be available ${nextAvailable}.`,
@@ -102,7 +108,8 @@ export class PluginPrecondition extends AllFlowsPrecondition {
 				return `${message.channelId}.${subcommandIdentifier}`;
 			case BucketScope.Guild:
 				return message.guildId ? `${message.guildId}.${subcommandIdentifier}` : `${message.channelId}.${subcommandIdentifier}`;
-			default:
+			case BucketScope.User:
+			case undefined:
 				return `${message.author.id}.${subcommandIdentifier}`;
 		}
 	}
@@ -116,7 +123,8 @@ export class PluginPrecondition extends AllFlowsPrecondition {
 				return `${interaction.channelId}.${subcommandIdentifier}`;
 			case BucketScope.Guild:
 				return interaction.guildId ? `${interaction.guildId}.${subcommandIdentifier}` : `${interaction.channelId}.${subcommandIdentifier}`;
-			default:
+			case BucketScope.User:
+			case undefined:
 				return `${interaction.user.id}.${subcommandIdentifier}`;
 		}
 	}
@@ -131,6 +139,7 @@ export class PluginPrecondition extends AllFlowsPrecondition {
 			manager = new RateLimitManager(context.delay, context.limit);
 			this.subcommandBuckets.set(subcommand, manager);
 		}
+
 		return manager;
 	}
 }

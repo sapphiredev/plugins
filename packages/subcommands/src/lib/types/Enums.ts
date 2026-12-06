@@ -1,6 +1,7 @@
 /**
  * The available command pre-conditions.
- * @since 2.0.0
+ *
+ * Available since 2.0.0.
  */
 export enum SubcommandCommandPreConditions {
 	PluginSubcommandCooldown = 'PluginSubcommandCooldown'
@@ -8,9 +9,12 @@ export enum SubcommandCommandPreConditions {
 
 /**
  * The available subcommand pre-conditions.
- * @since 5.1.0
+ *
+ * Available since 5.1.0.
  */
 export enum SubcommandIdentifiers {
-	/** The identifier for the subcommand cooldown precondition */
+	/**
+	 * The identifier for the subcommand cooldown precondition
+	 */
 	SubcommandPreconditionCooldown = 'subcommandPreconditionCooldown'
 }
