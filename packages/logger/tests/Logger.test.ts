@@ -14,7 +14,7 @@ describe('Logger', () => {
 		expect(logger.console).toBeDefined();
 		expect(logger.depth).toBe(0);
 		expect(logger.formats.size).toBe(7);
-		levels.forEach((level) => expect(logger.formats.has(level)).toBe(true));
+		for (const level of levels) expect(logger.formats.has(level)).toBe(true);
 		expect(logger.join).toBe(' ');
 		expect(logger.level).toBe(LogLevel.Info);
 	});
@@ -24,7 +24,7 @@ describe('Logger', () => {
 		expect(logger.console).toBeDefined();
 		expect(logger.depth).toBe(0);
 		expect(logger.formats.size).toBe(7);
-		levels.forEach((level) => expect(logger.formats.has(level)).toBe(true));
+		for (const level of levels) expect(logger.formats.has(level)).toBe(true);
 		expect(logger.join).toBe(' ');
 		expect(logger.level).toBe(LogLevel.Info);
 	});

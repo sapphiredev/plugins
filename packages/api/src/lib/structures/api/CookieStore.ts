@@ -7,9 +7,12 @@ import type { ApiResponse } from './ApiResponse';
 
 export class CookieStore extends Map<string, string> {
 	protected request: ApiRequest;
+
 	protected response: ApiResponse;
-	private domain: string;
-	private secure: boolean;
+
+	private readonly domain: string;
+
+	private readonly secure: boolean;
 
 	public constructor(request: ApiRequest, response: ApiResponse, secure: boolean, domainOverwrite?: string | null) {
 		super();
@@ -59,35 +62,24 @@ export class CookieStore extends Map<string, string> {
 			set = [set.toString()];
 		}
 
-		set = set.filter((i) => i.slice(0, i.indexOf('=')) !== name);
+		set = set.filter((cookie) => cookie.slice(0, cookie.indexOf('=')) !== name);
 		set.push(entry);
 
 		this.response.setHeader('Set-Cookie', set);
 	}
 
 	protected prepare(name: string, value: string, { expires, maxAge, domain, path, httpOnly }: SecureCookieStoreSetOptions = {}) {
-		const now = new Date();
-
-		if (expires === undefined) {
-			expires = now;
-		}
-
 		// RFC 6265 4.1.1. Syntax
-		name = CookieStore.encodeCookieOctet(name);
-		value = CookieStore.encodeCookieOctet(value);
+		let entry = `${CookieStore.encodeCookieOctet(name)}=${CookieStore.encodeCookieOctet(value)}`;
 
-		let entry = `${name}=${value}`;
-
-		if (expires !== now) {
+		if (expires !== undefined) {
 			entry += `; Expires=${expires.toUTCString()}`;
 		} else if (maxAge) {
 			entry += `; Max-Age=${maxAge}`;
 		}
 
 		// RFC 6265 5.1.3 Domain Matching
-		domain = (domain ?? this.domain).toLowerCase();
-
-		entry += `; Domain=${domain}`;
+		entry += `; Domain=${(domain ?? this.domain).toLowerCase()}`;
 		entry += `; Path=${path ?? '/'}`;
 
 		if (this.secure) {
@@ -102,9 +94,9 @@ export class CookieStore extends Map<string, string> {
 	}
 
 	/**
-	 * Parses a host using the {@linkplain https://github.com/remusao/tldts tldts} library to extract the domain.
-	 * This is used for the domain of the cookie
-	 * @param host The hot to parse
+	 * Uses {@link https://github.com/remusao/tldts | tldts} to extract the cookie domain from the host.
+	 *
+	 * @param host - The host to parse.
 	 * @returns Either the host in all lower case or the parsed domain, ready for use on cookies
 	 */
 	private getHostDomain(host: string): string {
@@ -122,7 +114,7 @@ export class CookieStore extends Map<string, string> {
 	}
 
 	// RFC 6265 4.1.1. Syntax
-	private static readonly octetRegExp = /[^\x21\x23-\x2B\x2D-\x3A\x3C-\x5B\x5D-\x7E]/g;
+	private static readonly octetRegExp = /[^!\u0023-\u002B\u002D-\u003A\u003C-\u005B\u005D-\u007E]/g;
 
 	private static encodeCookieOctet(value: string) {
 		if (CookieStore.octetRegExp.test(value)) {
@@ -134,9 +126,9 @@ export class CookieStore extends Map<string, string> {
 }
 
 export interface SecureCookieStoreSetOptions {
-	expires?: Date;
-	maxAge?: number;
 	domain?: string;
-	path?: string;
+	expires?: Date;
 	httpOnly?: boolean;
+	maxAge?: number;
+	path?: string;
 }

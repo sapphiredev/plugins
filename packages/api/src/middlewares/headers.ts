@@ -6,6 +6,7 @@ import type { RouterNode } from '../lib/structures/router/RouterNode';
 
 export class PluginMiddleware extends Middleware {
 	private readonly origin: string;
+
 	private readonly routes: RouteStore;
 
 	public constructor(context: Middleware.LoaderContext) {
@@ -34,18 +35,12 @@ export class PluginMiddleware extends Middleware {
 
 	/**
 	 * **RFC 7231 4.3.7.**
-	 * > This method allows a client to determine the options and/or requirements associated with a
-	 * > resource, or the capabilities of a server, without implying a resource action.
 	 *
-	 * This method ensures that the request is exited early in case required
-	 * The conditions in which an early exit is required are:
-	 * 1. If the request method is 'OPTIONS'. In this case the request is returned with status code 200
-	 * 2. If the requested route isn't matched with any existing route in the RouteStore.
-	 * In this case the request is returned with a status code 404.
+	 * This method allows a client to determine the options and/or requirements associated with a
+	 * resource, or the capabilities of a server, without implying a resource action.
 	 *
-	 * @param request The API Request coming in
-	 * @param response The API response that will go out
-	 * @param route The route being requested by the request
+	 * Ends an `OPTIONS` response unless the matched route handles `OPTIONS` itself.
+	 * For other methods, responds with 404 if the path is unknown or 405 if the path exists but does not support the method.
 	 */
 	private ensurePotentialEarlyExit({ method, route, routerNode }: Middleware.Request, response: Middleware.Response) {
 		if (method === 'OPTIONS') {

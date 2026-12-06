@@ -1,6 +1,5 @@
-import { isNullish, isNullishOrEmpty } from '@sapphire/utilities';
+import { isNullishOrEmpty } from '@sapphire/utilities';
 import { Blob } from 'node:buffer';
-import { arrayBuffer } from 'node:stream/consumers';
 import { ReadableStream } from 'node:stream/web';
 import {
 	Response,
@@ -21,27 +20,38 @@ import { RequestURLProxy } from './RequestURLProxy';
 
 export class RequestProxy implements Request {
 	public cache: RequestCache = 'default';
+
 	public credentials: RequestCredentials = 'same-origin';
+
 	public destination: RequestDestination = '';
+
 	public integrity: string = '';
+
 	public keepalive: boolean = false;
 
 	public mode: RequestMode = 'cors';
+
 	public redirect: RequestRedirect = 'follow';
+
 	public referrer: string = 'about:client';
+
 	public referrerPolicy: ReferrerPolicy = '';
 
 	public headers: Headers;
 
-	public bodyUsed: boolean = false;
 	public duplex = 'half' as const;
 
 	readonly #request: ApiRequest;
+
 	readonly #url: RequestURLProxy;
+
 	#cachedMethod: MethodName | null = null;
+
 	#cachedHasBody: boolean | null = null;
+
 	#abortController: AbortController | null = null;
-	#bodyStream: ReadableStream<Uint8Array> | null = null;
+
+	#bodyResponse: Response | null = null;
 
 	public constructor(request: ApiRequest) {
 		this.#request = request;
@@ -50,8 +60,11 @@ export class RequestProxy implements Request {
 	}
 
 	public async bytes(): Promise<Uint8Array> {
-		const { body } = this;
-		return isNullish(body) ? new Uint8Array(0) : new Uint8Array(await arrayBuffer(body));
+		return this.bodyResponse.bytes();
+	}
+
+	public get bodyUsed(): boolean {
+		return this.#bodyResponse?.bodyUsed ?? false;
 	}
 
 	public get url(): string {
@@ -69,9 +82,15 @@ export class RequestProxy implements Request {
 	}
 
 	public get body(): ReadableStream<Uint8Array> | null {
-		if (!this.hasBody) return null;
+		return this.bodyResponse.body;
+	}
 
-		this.#bodyStream ??= new ReadableStream<Uint8Array>({
+	private get bodyResponse(): Response {
+		return (this.#bodyResponse ??= new Response(this.hasBody ? this.createBodyStream() : null));
+	}
+
+	private createBodyStream(): ReadableStream<Uint8Array> {
+		return new ReadableStream<Uint8Array>({
 			start: (controller) => {
 				this.#request
 					.on('data', (chunk) => controller.enqueue(chunk))
@@ -87,13 +106,10 @@ export class RequestProxy implements Request {
 					});
 			}
 		});
-
-		return this.#bodyStream;
 	}
 
 	public async arrayBuffer(): Promise<ArrayBuffer> {
-		const { body } = this;
-		return isNullish(body) ? new ArrayBuffer(0) : arrayBuffer(body);
+		return this.bodyResponse.arrayBuffer();
 	}
 
 	public async blob(): Promise<Blob> {
@@ -108,11 +124,15 @@ export class RequestProxy implements Request {
 	}
 
 	public async json(): Promise<unknown> {
-		return JSON.parse(await this.text());
+		return this.bodyResponse.json();
 	}
 
 	public async text(): Promise<string> {
-		return new TextDecoder().decode(await this.arrayBuffer());
+		return this.bodyResponse.text();
+	}
+
+	public textStream(): ReadableStream<string> {
+		return this.bodyResponse.textStream();
 	}
 
 	public clone(): Request {

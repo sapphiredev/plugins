@@ -4,7 +4,7 @@ import { RouteLoaderStrategy } from './RouteLoaderStrategy';
 import { RouterRoot } from './router/RouterRoot';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class RouteStore extends Store<Route, 'routes'> {
 	public readonly router = new RouterRoot();

@@ -2,14 +2,17 @@ import './index';
 
 import { Plugin, postInitialization, preLogin, SapphireClient } from '@sapphire/framework';
 import type { ClientOptions } from 'discord.js';
-import { loadListeners, loadMiddlewares, loadRoutes, Server } from './index';
+import { loadListeners } from './listeners/_load';
+import { loadMiddlewares } from './middlewares/_load';
+import { loadRoutes } from './routes/_load';
+import { Server } from './lib/structures/http/Server';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class Api extends Plugin {
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override [postInitialization](this: SapphireClient, options: ClientOptions): void {
 		this.server = new Server(options.api);
@@ -23,7 +26,7 @@ export class Api extends Plugin {
 	}
 
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override async [preLogin](this: SapphireClient): Promise<void> {
 		if (!(this.server.options.automaticallyConnect ?? true)) {

@@ -21,6 +21,18 @@
 
 </div>
 
+## Requirements
+
+These plugins are ESM-only and target Sapphire Framework v6. Use Node.js 24 or newer and npm 11 or newer. Import a plugin's `/register` entry point before creating the client:
+
+```js
+import '@sapphire/plugin-api/register';
+```
+
+To build the repository, use Node.js 24.11 or newer on the Node 24 line and the pinned Yarn release. `yarn build` produces ESM and TypeScript declarations for every plugin; packing a workspace runs the same build.
+
+Run `yarn test` for all packages with tests. To run one Vitest project, use `yarn test --project api` (or `i18next`, `logger`, or `scheduled-tasks`).
+
 ## Buy us some doughnuts
 
 Sapphire Community is and always will be open source, even if we don't get donations. That being said, we know there are amazing people who may still want to donate just to show their appreciation. Thank you very much in advance!

@@ -1,5 +1,5 @@
 import { OAuth2Routes, type RESTPostOAuth2AccessTokenResult, type RESTPostOAuth2AccessTokenURLEncodedData } from 'discord.js';
-import { stringify } from 'querystring';
+import { stringify } from 'node:querystring';
 import { fetch } from 'undici';
 import { Route } from '../../lib/structures/Route';
 import { HttpCodes } from '../../lib/structures/http/HttpCodes';
@@ -18,43 +18,44 @@ export class PluginRoute extends Route {
 	public override async run(request: Route.Request, response: Route.Response) {
 		const body = (await request.readBodyJson()) as OAuth2BodyData;
 		if (typeof body?.code !== 'string') {
-			return response.badRequest();
+			response.badRequest();
+			return;
 		}
 
 		const value = await this.fetchAuth(body);
 		if (value === null) {
-			return response.status(HttpCodes.InternalServerError).json({ error: 'Failed to fetch the token.' });
+			response.status(HttpCodes.InternalServerError).json({ error: 'Failed to fetch the token.' });
+			return;
 		}
 
 		const now = Date.now();
 		const auth = this.container.server.auth!;
 		const data = await auth.fetchData(value.access_token);
 		if (!data.user) {
-			return response.status(HttpCodes.InternalServerError).json({ error: 'Failed to fetch the user.' });
+			response.status(HttpCodes.InternalServerError).json({ error: 'Failed to fetch the user.' });
+			return;
 		}
 
 		const token = auth.encrypt({
 			id: data.user.id,
-			expires: now + value.expires_in * 1000,
+			expires: now + value.expires_in * 1_000,
 			refresh: value.refresh_token,
 			token: value.access_token
 		});
 
 		response.cookies.add(auth.cookie, token, { maxAge: value.expires_in });
-		return response.json(data);
+		response.json(data);
 	}
 
 	private async fetchAuth(body: OAuth2BodyData) {
 		const { id, secret } = this.container.server.auth!;
 
 		const data: RESTPostOAuth2AccessTokenURLEncodedData = {
-			/* eslint-disable @typescript-eslint/naming-convention */
 			client_id: id,
 			client_secret: secret,
 			code: body.code,
 			grant_type: 'authorization_code',
 			redirect_uri: this.redirectUri ?? body.redirectUri
-			/* eslint-enable @typescript-eslint/naming-convention */
 		};
 
 		const result = await fetch(OAuth2Routes.tokenURL, {
@@ -75,24 +76,28 @@ export class PluginRoute extends Route {
 
 /**
  * The OAuth2 body data sent to the callback.
- * @since 1.2.0
+ *
+ * Available since 1.2.0.
  */
 export interface OAuth2BodyData {
 	/**
-	 * The code sent by the client.
-	 * @since 1.2.0
-	 */
-	code: string;
-
-	/**
 	 * The client's ID.
-	 * @since 1.2.0
+	 *
+	 * Available since 1.2.0.
 	 */
 	clientId: string;
 
 	/**
+	 * The code sent by the client.
+	 *
+	 * Available since 1.2.0.
+	 */
+	code: string;
+
+	/**
 	 * The redirect URI.
-	 * @since 1.2.0
+	 *
+	 * Available since 1.2.0.
 	 */
 	redirectUri: string;
 }

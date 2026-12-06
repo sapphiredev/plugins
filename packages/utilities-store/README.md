@@ -7,22 +7,27 @@
 **Plugin for <a href="https://github.com/sapphiredev/framework">@sapphire/framework</a> to have a Sapphire store which you can fill with utility functions available through the container.**
 
 [![GitHub](https://img.shields.io/github/license/sapphiredev/plugins)](https://github.com/sapphiredev/plugins/blob/main/LICENSE.md)
-[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-api?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-api)
-[![npm](https://img.shields.io/npm/v/@sapphire/plugin-api?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/@sapphire/plugin-api)
+[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-utilities-store?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-utilities-store)
+[![npm](https://img.shields.io/npm/v/@sapphire/plugin-utilities-store?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/@sapphire/plugin-utilities-store)
 
 </div>
 
 ## Description
 
-When writing a bot you often have many external utility functions and to have some centralized place to access them from it is useful to have an automatically imported utilities store. This plugin provides a store that you can fill with utility functions and access them from the container.
+Put shared helpers in `Utility` pieces instead of importing them in each command or listener. Sapphire loads the pieces from your `utilities` directory into a dedicated store.
 
-**Please note that utility functions are available on the Sapphire `container` only after the bot has logged in, any functions required before logging in should be exported through normal module loading means.**
+## Features
+
+- After login, access each loaded piece by name. For the `sum` piece below, call `container.utilities.sum.add(2, 3)`.
+- Augment the `Utilities` interface to give callers completion and type checking for your own methods.
+
+If a helper must run before login, import it directly rather than looking it up on the container.
 
 ## Installation
 
 `@sapphire/plugin-utilities-store` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -36,20 +41,12 @@ npm install @sapphire/plugin-utilities-store
 
 Start by importing the registration file in your project to use the plugin:
 
-**JavaScript**
-
-```javascript
-require('@sapphire/plugin-utilities-store/register');
-```
-
-**TypeScript**
-
-```typescript
+```js
 import '@sapphire/plugin-utilities-store/register';
 ```
 
--   Create a new `utilities` directory under `/src`
--   Make your first utility piece:
+- Create a new `utilities` directory under `/src`
+- Make your first utility piece:
 
 ```typescript
 import { Utility } from '@sapphire/plugin-utilities-store';

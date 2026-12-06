@@ -4,15 +4,21 @@ import { NodeUtilInspectSymbol } from '../constants';
 
 export class RequestURLProxy implements URL {
 	public hash: string = '';
+
 	public password: string = '';
+
 	public username: string = '';
 
 	#protocol: URLProtocol | null = null;
+
 	#hostname: string | null = null;
+
 	#port: string | null = null;
 
 	#pathname: string | null = null;
+
 	#search: string | null = null;
+
 	#searchParams: URLSearchParams | null = null;
 
 	readonly #request: ApiRequest;
@@ -165,7 +171,7 @@ export class RequestURLProxy implements URL {
 	}
 }
 
-export type URLProtocol = 'https:' | 'http:';
+export type URLProtocol = 'http:' | 'https:';
 
 function parsePath(input: string | undefined): [pathname: string, search: string] {
 	const url = (input ?? '/').replaceAll('\\', '/');

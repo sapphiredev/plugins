@@ -21,8 +21,8 @@ export const SubcommandPluginEvents = {
 };
 
 export enum SubcommandPluginIdentifiers {
-	MessageSubcommandNoMatch = 'messageSubcommandNoMatch',
 	ChatInputSubcommandNoMatch = 'chatInputSubcommandNoMatch',
+	MessageSubcommandNoMatch = 'messageSubcommandNoMatch',
 	SubcommandNotFound = 'subcommandNotFound'
 }
 
@@ -30,8 +30,8 @@ export interface MessageSubcommandNoMatchContext extends MessageCommand.RunConte
 	command: Subcommand;
 	identifier: SubcommandPluginIdentifiers.MessageSubcommandNoMatch;
 	message: string;
-	possibleSubcommandName: string | null;
 	possibleSubcommandGroupOrName: string | null;
+	possibleSubcommandName: string | null;
 }
 
 export interface ChatInputSubcommandNoMatchContext extends ChatInputCommandContext {
@@ -41,12 +41,12 @@ export interface ChatInputSubcommandNoMatchContext extends ChatInputCommandConte
 }
 
 export interface IMessageSubcommandPayload {
-	message: Message;
 	command: Subcommand;
+	message: Message;
 }
 
 export interface MessageSubcommandDeniedPayload
-	extends Omit<MessageCommandDeniedPayload, 'parameters' | 'command'>, MessageSubcommandAcceptedPayload {
+	extends Omit<MessageCommandDeniedPayload, 'command' | 'parameters'>, MessageSubcommandAcceptedPayload {
 	parameters?: string;
 }
 
@@ -64,8 +64,8 @@ export interface MessageSubcommandSuccessPayload extends MessageSubcommandRunPay
 }
 
 export interface IChatInputSubcommandPayload {
-	interaction: ChatInputCommand.Interaction;
 	command: Subcommand;
+	interaction: ChatInputCommand.Interaction;
 }
 
 export interface ChatInputSubcommandAcceptedPayload extends IChatInputSubcommandPayload {

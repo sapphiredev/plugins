@@ -14,20 +14,19 @@
 
 ## Description
 
-A Logger implementation that implements Sapphire's `ILogger` interface and implements timestamp and style formatting
-with the blazing fast [`colorette`](https://www.npmjs.com/package/colorette) library.
+Format the output of Sapphire's logger without changing calls to `container.logger`. Registering the plugin installs its console logger unless you already supplied a logger instance.
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   [`NO_COLOR`](https://no-color.org) friendly, inherited by colorette
+- Set a minimum log level and customize the timestamp, label, and message style for each level.
+- Control how deeply logged objects are inspected and direct output to your own stdout and stderr streams.
+- Color support comes from [`colorette`](https://www.npmjs.com/package/colorette) and respects [`NO_COLOR`](https://no-color.org).
 
 ## Installation
 
 `@sapphire/plugin-logger` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 

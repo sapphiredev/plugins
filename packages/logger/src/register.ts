@@ -2,14 +2,14 @@ import './index';
 
 import { Plugin, preGenericsInitialization, SapphireClient } from '@sapphire/framework';
 import type { ClientOptions } from 'discord.js';
-import { Logger } from './index';
+import { Logger } from './lib/Logger';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class LoggerPlugin extends Plugin {
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override [preGenericsInitialization](this: SapphireClient, options: ClientOptions): void {
 		options.logger ??= {};

@@ -34,8 +34,8 @@ declare module 'discord.js' {
 
 declare module '@sapphire/pieces' {
 	interface StoreRegistryEntries {
-		routes: RouteStore;
 		middlewares: MiddlewareStore;
+		routes: RouteStore;
 	}
 
 	interface Container {
@@ -44,10 +44,8 @@ declare module '@sapphire/pieces' {
 }
 
 /**
- * The [@sapphire/plugin-api](https://github.com/sapphiredev/plugins/blob/main/packages/api) version that you are currently using.
+ * The [\@sapphire/plugin-api](https://github.com/sapphiredev/plugins/blob/main/packages/api) version that you are currently using.
  * An example use of this is showing it of in a bot information command.
- *
- * Note to Sapphire developers: This needs to explicitly be `string` so it is not typed as the string that gets replaced by esbuild
  */
-// eslint-disable-next-line @typescript-eslint/no-inferrable-types
+// eslint-disable-next-line @typescript-eslint/no-inferrable-types -- do not expose the build placeholder as a literal type
 export const version: string = '[VI]{{inject}}[/VI]';

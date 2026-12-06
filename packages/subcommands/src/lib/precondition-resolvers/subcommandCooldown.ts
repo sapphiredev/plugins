@@ -1,36 +1,55 @@
-import { Args, BucketScope, PreconditionContainerArray } from '@sapphire/framework';
+import { type Args, type PreconditionContainerArray, BucketScope } from '@sapphire/framework';
 import { container } from '@sapphire/pieces';
-import { Subcommand } from '../Subcommand';
+import type { Subcommand } from '../Subcommand';
 import { SubcommandCommandPreConditions } from '../types/Enums';
 
-/** The options for adding this subcommand cooldown precondition */
+/**
+ * The options for adding this subcommand cooldown precondition
+ */
 export interface ParseSubcommandConstructorPreConditionsCooldownParameters<
 	PreParseReturn extends Args = Args,
 	Options extends Subcommand.Options = Subcommand.Options
 > {
-	/** The command to parse cooldowns for. */
-	subcommand: Subcommand<PreParseReturn, Options>;
-	/** The cooldown limit to use. */
-	cooldownLimit: number | undefined;
-	/** The cooldown delay to use. */
+	/**
+	 * The cooldown delay to use.
+	 */
 	cooldownDelay: number | undefined;
-	/** The cooldown scope to use. */
-	cooldownScope: BucketScope | undefined;
-	/** The cooldown filtered users to use. */
+	/**
+	 * The cooldown filtered users to use.
+	 */
 	cooldownFilteredUsers: string[] | undefined;
-	/** The name this precondition is for. */
-	subcommandMethodName: string;
-	/** The group this precondition is for, if any. */
-	subcommandGroupName?: string;
-	/** The precondition container array to append the precondition to. */
+	/**
+	 * The cooldown limit to use.
+	 */
+	cooldownLimit: number | undefined;
+	/**
+	 * The cooldown scope to use.
+	 */
+	cooldownScope: BucketScope | undefined;
+	/**
+	 * The precondition container array to append the precondition to.
+	 */
 	preconditionContainerArray: PreconditionContainerArray;
+	/**
+	 * The command to parse cooldowns for.
+	 */
+	subcommand: Subcommand<PreParseReturn, Options>;
+	/**
+	 * The group this precondition is for, if any.
+	 */
+	subcommandGroupName?: string;
+	/**
+	 * The name this precondition is for.
+	 */
+	subcommandMethodName: string;
 }
 
 /**
  * Appends the `PluginSubcommandCooldown` precondition when {@link Subcommand.Options.cooldownLimit} and
  * {@link Subcommand.Options.cooldownDelay} are both non-zero.
  *
- * @param options The {@link ParseSubcommandConstructorPreConditionsCooldownParameters} for adding this subcommand cooldown precondition
+ * The {@link ParseSubcommandConstructorPreConditionsCooldownParameters | options} identify the subcommand and the
+ * precondition container to update. Per-subcommand cooldown settings take precedence over the client defaults.
  */
 export function parseSubcommandConstructorPreConditionsCooldown<
 	PreParseReturn extends Args = Args,
