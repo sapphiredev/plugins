@@ -36,14 +36,14 @@
 	"dependencies": {
 		"@sapphire/stopwatch": "^2.0.0",
 		"@sapphire/utilities": "^4.0.0",
-		"bullmq": "6.7.12"
+		"bullmq": "6.7.15"
 	},
 	"devDependencies": {
 		"@favware/cliff-jumper": "^6.1.0",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.10",
 		"typescript": "~6.0.3",
 		"unplugin-replace": "^0.9.1",
-		"vite": "^8.4.1",
+		"vite": "^8.4.4",
 		"vitest": "^5.1.2"
 	},
 	"repository": {

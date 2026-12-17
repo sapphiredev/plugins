@@ -36,8 +36,8 @@
 	"dependencies": {
 		"@sapphire/utilities": "^4.0.0",
 		"@skyra/i18next-backend": "^2.0.6",
-		"chokidar": "^6.0.0",
-		"i18next": "^27.2.11"
+		"chokidar": "^6.0.1",
+		"i18next": "^27.2.13"
 	},
 	"repository": {
 		"type": "git",
@@ -71,10 +71,10 @@
 	},
 	"devDependencies": {
 		"@favware/cliff-jumper": "^6.1.0",
-		"tsdown": "^0.23.8",
+		"tsdown": "^0.23.10",
 		"typescript": "~6.0.3",
 		"unplugin-replace": "^0.9.1",
-		"vite": "^8.4.1",
+		"vite": "^8.4.4",
 		"vitest": "^5.1.2"
 	},
 	"type": "module",
