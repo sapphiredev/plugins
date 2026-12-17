@@ -14,20 +14,21 @@
 
 ## Description
 
-Many bots have features that need to run periodically, such as uploading analytics data, reminders for users, birthdays, scheduled giveaways, undoing moderation actions, and more. Several implemented solutions exist for this, but as with many time-based processing attempts, they are often flawed and unreliable. This plugin is our solution, enabling you to schedule tasks and save them in Redis with ease.
+Run background work as Sapphire pieces backed by a BullMQ queue. For example, enqueue a reminder with its payload now and have a worker run it after a delay, or register a recurring task that collects statistics.
 
 ## Features
 
--   Full TypeScript support
--   Includes ESM entrypoint
+- Create immediate or delayed jobs through `container.tasks`, with task names and payloads typed through the `ScheduledTasks` interface.
+- Schedule recurring jobs by interval or cron pattern, with a timezone for cron schedules.
+- List jobs and schedulers, and listen for task success, task failure, or queue connection errors.
 
 ## Installation
 
 `@sapphire/plugin-scheduled-tasks` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
 
-You can use the following command to install this package along with `bullmq`, or replace `npm install` with your package manager of choice.
+BullMQ is installed with the plugin. Configure a Redis connection in `tasks.bull.connection` before starting the bot.
 
 ```sh
 npm install @sapphire/plugin-scheduled-tasks @sapphire/framework
@@ -103,6 +104,10 @@ export class MuteCommand extends Command {
 ```
 
 ### Create a task handler
+
+Repeated tasks use the task name as their BullMQ scheduler ID by default. Creating the same task with a new interval, cron pattern, or timezone updates that schedule. To keep parallel schedules for the same task, give each a distinct `customJobOptions.jobId`.
+
+`listRepeated` returns scheduler records; pass a record's `key` to `client.removeJobScheduler` to stop that schedule. When migrating an existing queue, remove legacy repeatable jobs using BullMQ v5 before registering the replacement schedulers.
 
 Scheduled tasks use their own store, like other types of pieces. You can create a directory alongside your commands directory named `scheduled-tasks` and place your tasks there, but they must inherit from `ScheduledTask`, like so.
 

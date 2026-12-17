@@ -1,4 +1,4 @@
-import { Args, Listener } from '@sapphire/framework';
+import { type Args, Listener } from '@sapphire/framework';
 import type { Message } from 'discord.js';
 import { SubcommandPluginEvents, type MessageSubcommandNoMatchContext } from '../lib/types/Events';
 

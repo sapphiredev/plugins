@@ -29,6 +29,7 @@ export class RouterBranch {
 	public supportedMethods: readonly string[] = [];
 
 	private _staticChildren: RouterBranch[] = [];
+
 	private _dynamicChild: RouterBranch | null = null;
 
 	public constructor(name: string, dynamic: boolean, parent: RouterBranch | null) {
@@ -39,7 +40,8 @@ export class RouterBranch {
 
 	/**
 	 * The path representing this branch
-	 * @version 7.0.0
+	 *
+	 * Version 7.0.0.
 	 */
 	public get path(): string {
 		return this.parent ? `${this.parent}/${this}` : `${this}`;
@@ -47,7 +49,8 @@ export class RouterBranch {
 
 	/**
 	 * The branches the branch is associated with
-	 * @version 7.0.0
+	 *
+	 * Version 7.0.0.
 	 */
 	public get children(): RouterBranch[] {
 		return this._staticChildren.concat(this._dynamicChild ?? []);
@@ -55,7 +58,8 @@ export class RouterBranch {
 
 	/**
 	 * Whether or not the branch is empty
-	 * @version 7.0.0
+	 *
+	 * Version 7.0.0.
 	 */
 	public get empty(): boolean {
 		return this._staticChildren.length === 0 && this._dynamicChild === null;
@@ -63,9 +67,10 @@ export class RouterBranch {
 
 	/**
 	 * Tries to find a branch given a path
-	 * @version 7.0.0
 	 *
-	 * @param parts The parts of a path to find a node from
+	 * Version 7.0.0.
+	 *
+	 * @param parts - The parts of a path to find a node from
 	 * @returns The branch found, or null if not found
 	 */
 	public find(parts: readonly string[]): RouterBranch | null {
@@ -74,9 +79,10 @@ export class RouterBranch {
 
 	/**
 	 * Checks if the given name matches the branch
-	 * @version 7.0.0
 	 *
-	 * @param name The name to match
+	 * Version 7.0.0.
+	 *
+	 * @param name - The name to match
 	 * @returns Whether or not the branch matches the name
 	 */
 	public matches(name: string): boolean {
@@ -85,7 +91,8 @@ export class RouterBranch {
 
 	/**
 	 * Returns the string representation of the branch
-	 * @version 7.0.0
+	 *
+	 * Version 7.0.0.
 	 *
 	 * @returns The string representation of the branch
 	 */

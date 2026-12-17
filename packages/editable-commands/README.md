@@ -7,26 +7,25 @@
 **Plugin for <a href="https://github.com/sapphiredev/framework">@sapphire/framework</a> to have editable commands.**
 
 [![GitHub](https://img.shields.io/github/license/sapphiredev/plugins)](https://github.com/sapphiredev/plugins/blob/main/LICENSE.md)
-[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-editable_commands?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-editable-commands)
+[![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-editable-commands?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-editable-commands)
 [![npm](https://img.shields.io/npm/v/@sapphire/plugin-editable-commands?color=crimson&logo=npm&style=flat-square)](https://www.npmjs.com/package/@sapphire/plugin-editable-commands)
 
 </div>
 
 ## Description
 
-A lightweight wrapper on top of [`@skyra/editable-commands`](https://www.npmjs.com/package/@skyra/editable-commands) that re-exports everything and registers an event to make commands also run on message edit.
+Let users correct a message command by editing the original message. The plugin sends the changed text back through Sapphire's message parser and re-exports the response helpers from [`@skyra/editable-commands`](https://www.npmjs.com/package/@skyra/editable-commands).
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   Full editable commands, attachments included!
+- Re-run parsing only when the message content changes; ignore bot, system, and webhook messages.
+- Use `send` or `reply` to update the bot's previous response to that command instead of posting a second one.
 
 ## Installation
 
 `@sapphire/plugin-editable-commands` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -43,27 +42,27 @@ npm install @sapphire/plugin-editable-commands @sapphire/framework
 In your main or setup file, register the plugin:
 
 ```javascript
-require('@sapphire/plugin-editable-commands/register');
+import '@sapphire/plugin-editable-commands/register';
 ```
 
 Then use `send` or `reply` from the package, as shown below:
 
 ```javascript
-const { Command } = require('@sapphire/framework');
-const { MessageEmbed } = require('discord.js');
-const { send } = require('@sapphire/plugin-editable-commands');
+import { Command } from '@sapphire/framework';
+import { EmbedBuilder } from 'discord.js';
+import { send } from '@sapphire/plugin-editable-commands';
 
-module.exports = class UserCommand extends Command {
+export class UserCommand extends Command {
 	constructor(context, options) {
 		super(context, {
 			...options,
 			description: 'A very cool command',
-			requiredClientPermissions: ['EMBED_LINKS']
+			requiredClientPermissions: ['EmbedLinks']
 		});
 	}
 
 	messageRun(message) {
-		const embed = new MessageEmbed()
+		const embed = new EmbedBuilder()
 			.setURL('https://github.com/skyra-project/editable-commands')
 			.setColor('#7586D8')
 			.setDescription('Example description')
@@ -71,7 +70,7 @@ module.exports = class UserCommand extends Command {
 
 		return send(message, { embeds: [embed] });
 	}
-};
+}
 ```
 
 ### TypeScript
@@ -87,16 +86,16 @@ Then use `send` or `reply` from the package, as shown below:
 ```typescript
 import { ApplyOptions } from '@sapphire/decorators';
 import { Command } from '@sapphire/framework';
-import { Message, MessageEmbed } from 'discord.js';
+import { EmbedBuilder, type Message } from 'discord.js';
 import { send } from '@sapphire/plugin-editable-commands';
 
 @ApplyOptions<Command.Options>({
 	description: 'A very cool command',
-	requiredClientPermissions: ['EMBED_LINKS']
+	requiredClientPermissions: ['EmbedLinks']
 })
 export class UserCommand extends Command {
 	public messageRun(message: Message) {
-		const embed = new MessageEmbed()
+		const embed = new EmbedBuilder()
 			.setURL('https://github.com/sapphiredev/plugins')
 			.setColor('#7586D8')
 			.setDescription('Example description')

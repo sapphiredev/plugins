@@ -1,35 +1,40 @@
 import { Logger as BuiltinLogger, LogLevel, type LogMethods } from '@sapphire/framework';
 import { bgRed, cyan, gray, isColorSupported, magenta, red, white, yellow, type Color } from 'colorette';
-import { Console } from 'console';
-import { inspect, type InspectOptions } from 'util';
+import { Console } from 'node:console';
+import { inspect, type InspectOptions } from 'node:util';
 import { LoggerLevel, type LoggerLevelOptions } from './LoggerLevel';
 
 /**
  * The logger class.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export class Logger extends BuiltinLogger {
 	/**
 	 * The console this writes to.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly console: Console;
 
 	/**
 	 * The formats supported by the logger.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly formats: Map<LogLevel, LoggerLevel>;
 
 	/**
 	 * The string `write` will join values by.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly join: string;
 
 	/**
 	 * The inspect depth when logging objects.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly depth: number;
 
@@ -44,8 +49,9 @@ export class Logger extends BuiltinLogger {
 
 	/**
 	 * Writes the log message given a level and the value(s).
-	 * @param level The log level.
-	 * @param values The values to log.
+	 *
+	 * @param level - The log level.
+	 * @param values - The values to log.
 	 */
 	public override write(level: LogLevel, ...values: readonly unknown[]): void {
 		if (level < this.level) return;
@@ -58,8 +64,10 @@ export class Logger extends BuiltinLogger {
 
 	/**
 	 * Pre-processes an array of values.
-	 * @since 1.0.0
-	 * @param values The values to pre-process.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @param values - The values to pre-process.
 	 */
 	protected preprocess(values: readonly unknown[]) {
 		const inspectOptions: InspectOptions = { colors: isColorSupported, depth: this.depth };
@@ -72,7 +80,8 @@ export class Logger extends BuiltinLogger {
 
 	/**
 	 * Gets whether or not colorette is enabled.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public static get stylize() {
 		return isColorSupported;
@@ -94,7 +103,7 @@ export class Logger extends BuiltinLogger {
 		if (options) return new LoggerLevel(options);
 		return new LoggerLevel({
 			...defaults,
-			timestamp: defaults.timestamp === null ? null : { ...(defaults.timestamp ?? {}), color },
+			timestamp: defaults.timestamp === null ? null : { ...defaults.timestamp, color },
 			infix: name.length ? `${color(name.padEnd(5, ' '))} - ` : ''
 		});
 	}
@@ -102,104 +111,127 @@ export class Logger extends BuiltinLogger {
 
 /**
  * The logger options.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface LoggerOptions {
 	/**
-	 * A writable stream for the output logs.
-	 * @since 1.0.0
-	 * @default process.stdout
-	 */
-	stdout?: NodeJS.WritableStream;
-
-	/**
-	 * A writable stream for the error logs.
-	 * @since 1.0.0
-	 * @default process.stderr
-	 */
-	stderr?: NodeJS.WritableStream;
-
-	/**
 	 * The default options used to fill all the possible values for {@link LoggerOptions.format}.
-	 * @since 1.0.0
-	 * @default options.format.none ?? {}
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `options.format.none ?? {}`
 	 */
 	defaultFormat?: LoggerLevelOptions;
 
 	/**
+	 * The inspect depth when logging objects.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `0`
+	 */
+	depth?: number;
+
+	/**
 	 * The options for each log level. LogLevel.None serves to set the default for all keys, where only
-	 * {@link LoggerTimestampOptions.timestamp} and {@link LoggerLevelOptions.prefix} would be overridden.
-	 * @since 1.0.0
-	 * @default {}
+	 * `timestamp` and `infix` would be overridden.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `{}`
 	 */
 	format?: LoggerFormatOptions;
 
 	/**
-	 * The minimum log level.
-	 * @since 1.0.0
-	 * @default LogLevel.Info
-	 */
-	level?: LogLevel;
-
-	/**
 	 * The string that joins different messages.
-	 * @since 1.0.0
-	 * @default ' '
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `' '`
 	 */
 	join?: string;
 
 	/**
-	 * The inspect depth when logging objects.
-	 * @since 1.0.0
-	 * @default 0
+	 * The minimum log level.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `LogLevel.Info`
 	 */
-	depth?: number;
+	level?: LogLevel;
+
+	/**
+	 * A writable stream for the error logs.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `process.stderr`
+	 */
+	stderr?: NodeJS.WritableStream;
+
+	/**
+	 * A writable stream for the output logs.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `process.stdout`
+	 */
+	stdout?: NodeJS.WritableStream;
 }
 
 /**
  * The logger format options.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface LoggerFormatOptions {
 	/**
-	 * The logger options for the lowest log level, used when calling {@link ILogger.trace}.
-	 * @since 1.0.0
-	 */
-	trace?: LoggerLevelOptions;
-
-	/**
-	 * The logger options for the debug level, used when calling {@link ILogger.debug}.
-	 * @since 1.0.0
+	 * The logger options for the debug level, used when calling `logger.debug`.
+	 *
+	 * Available since 1.0.0.
 	 */
 	debug?: LoggerLevelOptions;
 
 	/**
-	 * The logger options for the info level, used when calling {@link ILogger.info}.
-	 * @since 1.0.0
-	 */
-	info?: LoggerLevelOptions;
-
-	/**
-	 * The logger options for the warning level, used when calling {@link ILogger.warn}.
-	 * @since 1.0.0
-	 */
-	warn?: LoggerLevelOptions;
-
-	/**
-	 * The logger options for the error level, used when calling {@link ILogger.error}.
-	 * @since 1.0.0
+	 * The logger options for the error level, used when calling `logger.error`.
+	 *
+	 * Available since 1.0.0.
 	 */
 	error?: LoggerLevelOptions;
 
 	/**
-	 * The logger options for the critical level, used when calling {@link ILogger.fatal}.
-	 * @since 1.0.0
+	 * The logger options for the critical level, used when calling `logger.fatal`.
+	 *
+	 * Available since 1.0.0.
 	 */
 	fatal?: LoggerLevelOptions;
 
 	/**
+	 * The logger options for the info level, used when calling `logger.info`.
+	 *
+	 * Available since 1.0.0.
+	 */
+	info?: LoggerLevelOptions;
+
+	/**
 	 * The logger options for an unknown or uncategorised level.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	none?: LoggerLevelOptions;
+
+	/**
+	 * The logger options for the lowest log level, used when calling `logger.trace`.
+	 *
+	 * Available since 1.0.0.
+	 */
+	trace?: LoggerLevelOptions;
+
+	/**
+	 * The logger options for the warning level, used when calling `logger.warn`.
+	 *
+	 * Available since 1.0.0.
+	 */
+	warn?: LoggerLevelOptions;
 }

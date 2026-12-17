@@ -1,6 +1,6 @@
 import { Listener } from '@sapphire/framework';
 import { ScheduledTaskEvents } from '../lib/types/ScheduledTaskEvents';
-import { ScheduledTask } from '../lib/structures/ScheduledTask';
+import type { ScheduledTask } from '../lib/structures/ScheduledTask';
 
 export class PluginListener extends Listener<typeof ScheduledTaskEvents.ScheduledTaskError> {
 	public constructor(context: Listener.LoaderContext) {

@@ -42,8 +42,7 @@ export class RequestHeadersProxy implements Headers {
 	}
 
 	public getSetCookie(): string[] {
-		const setCookie = this.get('set-cookie');
-		return setCookie === null ? [] : splitSetCookieString(setCookie);
+		return splitSetCookieString(this.request.headers['set-cookie'] ?? []);
 	}
 
 	public forEach(callbackfn: (value: string, key: string, iterable: Headers) => void, thisArg?: unknown): void {
@@ -99,7 +98,7 @@ export class RequestHeadersProxy implements Headers {
 	}
 }
 
-function normalizeValue(value: string | string[] | undefined): string {
+function normalizeValue(value: string[] | string | undefined): string {
 	if (Array.isArray(value)) {
 		return value.join(', ');
 	}

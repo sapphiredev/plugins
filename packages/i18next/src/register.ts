@@ -3,7 +3,7 @@ import './index';
 import { Plugin, SapphireClient, container, postLogin, preGenericsInitialization, preLogin } from '@sapphire/framework';
 import { watch } from 'chokidar';
 import type { ClientOptions } from 'discord.js';
-import { InternationalizationHandler } from './index';
+import { InternationalizationHandler } from './lib/InternationalizationHandler';
 
 export class I18nextPlugin extends Plugin {
 	public static override [preGenericsInitialization](this: SapphireClient, options: ClientOptions): void {
@@ -19,8 +19,8 @@ export class I18nextPlugin extends Plugin {
 			container.logger.info('[i18next-Plugin]: HMR enabled. Watching for languages changes.');
 
 			watch(container.i18n.languagesDirectory, this.options.i18n.hmr.options ?? {})
-				.on('change', () => container.i18n.reloadResources())
-				.on('unlink', () => container.i18n.reloadResources());
+				.on('change', async () => container.i18n.reloadResources())
+				.on('unlink', async () => container.i18n.reloadResources());
 		}
 	}
 }

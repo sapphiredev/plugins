@@ -22,7 +22,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['route']);
 			expect(route.methods).toEqual(new Set());
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN route THEN generates the specified path', () => {
@@ -31,7 +31,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['routes', 'test']);
 			expect(route.methods).toEqual(new Set());
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN no options with prefix THEN generates an empty path with just the name', () => {
@@ -40,7 +40,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['v1', 'route']);
 			expect(route.methods).toEqual(new Set());
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN route with prefix THEN generates the specified path', () => {
@@ -49,7 +49,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['v1', 'routes', 'test']);
 			expect(route.methods).toEqual(new Set());
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 	});
 
@@ -60,7 +60,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['route']);
 			expect(route.methods).toEqual(new Set());
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN no options and an index file path with method THEN generates a path with method', () => {
@@ -74,7 +74,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual([]);
 			expect(route.methods).toEqual(new Set(['GET']));
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN no options and an index file path with a group and method THEN generates a path with method', () => {
@@ -88,7 +88,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual([]);
 			expect(route.methods).toEqual(new Set(['GET']));
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN no options and an index file path with a folder and method THEN generates a path with method', () => {
@@ -102,7 +102,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['administrator']);
 			expect(route.methods).toEqual(new Set(['GET']));
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN no options and a non-index file path with a folder and method THEN generates a path with method', () => {
@@ -116,7 +116,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual(['administrator', 'create']);
 			expect(route.methods).toEqual(new Set(['POST']));
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 
 		test('GIVEN name and a file path with method THEN generates a path with method', () => {
@@ -133,7 +133,7 @@ describe('Route', () => {
 
 			expect(route.path).toEqual([]);
 			expect(route.methods).toEqual(new Set(['GET']));
-			expect(route.maximumBodyLength).toBe(1024 * 1024 * 50);
+			expect(route.maximumBodyLength).toBe(1_024 * 1_024 * 50);
 		});
 	});
 });

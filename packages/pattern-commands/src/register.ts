@@ -2,14 +2,15 @@ import './index';
 
 import { Plugin, postInitialization, SapphireClient } from '@sapphire/framework';
 import type { ClientOptions } from 'discord.js';
-import { loadListeners, PatternCommandStore } from './index';
+import { loadListeners } from './listeners/_load';
+import { PatternCommandStore } from './lib/structures/PatternCommandStore';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class PatternCommandPlugin extends Plugin {
 	/**
-	 * @since 1.0.0
+	 * Available since 1.0.0.
 	 */
 	public static override [postInitialization](this: SapphireClient, _options: ClientOptions): void {
 		this.stores.register(new PatternCommandStore());

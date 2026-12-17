@@ -1,6 +1,6 @@
-import { Piece, Result, Store, container } from '@sapphire/framework';
+import { type Piece, type Store, Result, container } from '@sapphire/framework';
 import { watch, type ChokidarOptions } from 'chokidar';
-import { relative } from 'node:path';
+import { relative, resolve } from 'node:path';
 
 export interface HMROptions extends ChokidarOptions {
 	enabled?: boolean;
@@ -8,16 +8,12 @@ export interface HMROptions extends ChokidarOptions {
 }
 
 /**
- * Starts HMR for all registered {@link Store Stores} in {@link container.stores the main container}.
+ * Watches the piece directories of all {@link Store | stores} registered in {@link container.stores}.
  *
- * @param __namedParameter The {@link HMROptions}.
- * This includes [all options from chokidar](https://github.com/paulmillr/chokidar#persistence),
- * as well as whether the HMR should be enabled.
- * The default options are `{ enabled: true }`,
- * and if not provided in the object then `enabled` is also set to true.
- *
+ * HMR is enabled by default. Set `enabled` to `false` to skip watching or `silent` to `true` to suppress
+ * informational logs. All other {@link HMROptions | options} are passed to {@link https://github.com/paulmillr/chokidar | chokidar}.
  */
-export function start({ enabled = true, silent = false, ...options }: HMROptions = { enabled: true }) {
+export function start({ enabled = true, silent = false, ...options }: HMROptions = {}) {
 	// Do not enable plugin when enabled is false
 	if (!enabled) return;
 
@@ -25,8 +21,8 @@ export function start({ enabled = true, silent = false, ...options }: HMROptions
 
 	for (const store of container.stores.values()) {
 		watch([...store.paths], options)
-			.on('change', (path) => handlePiecePathUpdate(store, path, silent))
-			.on('unlink', (path) => handlePiecePathDelete(store, path, silent));
+			.on('change', async (path) => handlePiecePathUpdate(store, resolve(options.cwd ?? '.', path), silent))
+			.on('unlink', async (path) => handlePiecePathDelete(store, resolve(options.cwd ?? '.', path), silent));
 	}
 }
 
@@ -41,6 +37,7 @@ async function handlePiecePathDelete(store: Store<Piece>, path: string, silent: 
 		if (!silent) container.logger.info(`[HMR-Plugin]: Unloaded ${pieceToDelete.name} piece from ${pieceToDelete.store.name} store.`);
 	});
 
+	// eslint-disable-next-line promise/prefer-await-to-callbacks
 	result.inspectErr((error) =>
 		container.logger.error(`[HMR-Plugin]: Failed to unload ${pieceToDelete.name} piece from ${pieceToDelete.store.name} store.`, error)
 	);
@@ -69,5 +66,6 @@ async function handlePiecePathUpdate(store: Store<Piece>, path: string, silent: 
 		}
 	});
 
+	// eslint-disable-next-line promise/prefer-await-to-callbacks
 	result.inspectErr((error) => container.logger.error(`[HMR-Plugin]: Failed to load pieces from ${path}.`, error));
 }

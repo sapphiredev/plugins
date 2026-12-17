@@ -9,7 +9,6 @@ import i18next, {
 	type Namespace,
 	type ParseKeys,
 	type TFunction,
-	type TFunctionProcessReturnValue,
 	type TFunctionReturn,
 	type TFunctionReturnOptionalDetails,
 	type TOptions
@@ -18,54 +17,63 @@ import type { PathLike } from 'node:fs';
 import { opendir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { URL, fileURLToPath } from 'node:url';
-import type { $Dictionary, $NoInfer, $SpecialObject, InternationalizationContext, InternationalizationOptions } from './types';
+import type { $Dictionary, InternationalizationContext, InternationalizationOptions } from './types';
+
+type TranslationValue<Ns extends Namespace, Key, TOpt extends TOptions> = TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt>;
 
 /**
  * A generalized class for handling `i18next` JSON files and their discovery.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export class InternationalizationHandler {
 	/**
 	 * Describes whether {@link InternationalizationHandler.init} has been run and languages are loaded in {@link InternationalizationHandler.languages}.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public languagesLoaded = false;
 
 	/**
 	 * A `Set` of initially loaded namespaces.
-	 * @since 1.2.0
+	 *
+	 * Available since 1.2.0.
 	 */
 	public namespaces = new Set<string>();
 
 	/**
 	 * A `Map` of `i18next` language functions keyed by their language code.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly languages = new Map<string, TFunction>();
 
 	/**
 	 * The options InternationalizationHandler was initialized with in the client.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public readonly options: InternationalizationOptions;
 
 	/**
 	 * The director passed to `@skyra/i18next-backend`.
 	 * Also used in {@link InternationalizationHandler.walkLanguageDirectory}.
-	 * @since 1.2.0
+	 *
+	 * Available since 1.2.0.
 	 */
 	public readonly languagesDirectory: string;
 
 	/**
 	 * The backend options for `@skyra/i18next-backend` used by `i18next`.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	protected readonly backendOptions: Backend.Options;
 
 	/**
-	 * @param options The options that `i18next`, `@skyra/i18next-backend`, and {@link InternationalizationHandler} should use.
-	 * @since 1.0.0
-	 * @constructor
+	 * Available since 1.0.0.
+	 *
+	 * @param options - The options that `i18next`, `@skyra/i18next-backend`, and {@link InternationalizationHandler} should use.
 	 */
 	public constructor(options?: InternationalizationOptions) {
 		this.options = options ?? { i18next: { ignoreJSONStructure: false } };
@@ -95,10 +103,12 @@ export class InternationalizationHandler {
 	/**
 	 * The method to be overridden by the developer.
 	 *
-	 * @note In the event that fetchLanguage is not defined or returns null / undefined, the defaulting from {@link fetchLanguage} will be used.
-	 * @since 2.0.0
-	 * @return A string for the desired language or null for no match.
-	 * @see {@link fetchLanguage}
+	 * If no override is provided or it returns `null` or `undefined`, language resolution falls back to its defaults.
+	 *
+	 * Available since 2.0.0.
+	 *
+	 * @returns A string for the desired language or null for no match.
+	 * @see `fetchLanguage`
 	 * @example
 	 * ```typescript
 	 * // Always use the same language (no per-guild configuration):
@@ -133,7 +143,8 @@ export class InternationalizationHandler {
 
 	/**
 	 * Initializes the handler by loading in the namespaces, passing the data to i18next, and filling in the {@link InternationalizationHandler#languages}.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public async init() {
 		const { namespaces, languages } = await this.walkRootDirectory(this.languagesDirectory);
@@ -145,7 +156,7 @@ export class InternationalizationHandler {
 		await i18next.init({
 			backend: this.backendOptions,
 			fallbackLng: this.options.defaultName ?? 'en-US',
-			initImmediate: false,
+			initAsync: false,
 			interpolation: {
 				escapeValue: false,
 				...userOptions?.interpolation,
@@ -163,11 +174,12 @@ export class InternationalizationHandler {
 		for (const item of languages) {
 			this.languages.set(item, i18next.getFixedT(item));
 		}
+
 		this.languagesLoaded = true;
 
 		const formatter = i18next.services.formatter!;
 		const formatters = this.options.formatters ?? [];
-		// eslint-disable-next-line @typescript-eslint/unbound-method
+
 		for (const { name, format, cached } of formatters) {
 			if (cached) formatter.addCached(name, format);
 			else formatter.add(name, format);
@@ -176,23 +188,27 @@ export class InternationalizationHandler {
 
 	/**
 	 * Retrieve a raw TFunction from the passed locale.
-	 * @param locale The language to be used.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @param locale - The language to be used.
 	 */
 	public getT(locale: string) {
 		if (!this.languagesLoaded) throw new Error('Cannot call this method until InternationalizationHandler#init has been called');
 
-		const t = this.languages.get(locale);
-		if (t) return t;
+		const translate = this.languages.get(locale);
+		if (translate) return translate;
 		throw new ReferenceError('Invalid language provided');
 	}
 
 	/**
 	 * Localizes a content given one or more keys and i18next options.
-	 * @since 2.0.0
-	 * @param locale The language to be used.
-	 * @param key The key or keys to retrieve the content from.
-	 * @param options The interpolation options.
+	 *
+	 * Available since 2.0.0.
+	 *
+	 * @param locale - The language to be used.
+	 * @param key - The key or keys to retrieve the content from.
+	 * @param options - The interpolation options.
 	 * @see {@link https://www.i18next.com/overview/api#t}
 	 * @returns The localized content.
 	 */
@@ -200,16 +216,18 @@ export class InternationalizationHandler {
 		const Key extends ParseKeys<Ns, TOpt, undefined>,
 		const TOpt extends TOptions = TOptions,
 		Ns extends Namespace = DefaultNamespace,
-		Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-		const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
+		Ret extends TranslationValue<Ns, Key, TOpt> = TranslationValue<Ns, Key, TOpt>,
+		const ActualOptions extends InterpolationMap<Ret> & TOpt = InterpolationMap<Ret> & TOpt
 	>(locale: string, key: Key | Key[], options?: ActualOptions): TFunctionReturnOptionalDetails<Ret, TOpt>;
 
 	/**
 	 * Localizes a content given one or more keys and i18next options.
-	 * @since 2.0.0
-	 * @param locale The language to be used.
-	 * @param key The key or keys to retrieve the content from.
-	 * @param options The interpolation options as well as a `defaultValue` for the key and any key/value pairs.
+	 *
+	 * Available since 2.0.0.
+	 *
+	 * @param locale - The language to be used.
+	 * @param key - The key or keys to retrieve the content from.
+	 * @param options - The interpolation options as well as a `defaultValue` for the key and any key/value pairs.
 	 * @see {@link https://www.i18next.com/overview/api#t}
 	 * @returns The localized content.
 	 */
@@ -217,17 +235,19 @@ export class InternationalizationHandler {
 		const Key extends ParseKeys<Ns, TOpt, undefined>,
 		const TOpt extends TOptions = TOptions,
 		Ns extends Namespace = DefaultNamespace,
-		Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-		const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
-	>(locale: string, key: string | string[], options: TOpt & $Dictionary & { defaultValue: string }): TFunctionReturnOptionalDetails<Ret, TOpt>;
+		Ret extends TranslationValue<Ns, Key, TOpt> = TranslationValue<Ns, Key, TOpt>,
+		const ActualOptions extends InterpolationMap<Ret> & TOpt = InterpolationMap<Ret> & TOpt
+	>(locale: string, key: string[] | string, options: $Dictionary & TOpt & { defaultValue: string }): TFunctionReturnOptionalDetails<Ret, TOpt>;
 
 	/**
 	 * Localizes a content given one or more keys and i18next options.
-	 * @since 2.0.0
-	 * @param locale The language to be used.
-	 * @param key The key or keys to retrieve the content from.
-	 * @param defaultValue The default value to use if the key is not found.
-	 * @param options The interpolation options.
+	 *
+	 * Available since 2.0.0.
+	 *
+	 * @param locale - The language to be used.
+	 * @param key - The key or keys to retrieve the content from.
+	 * @param defaultValue - The default value to use if the key is not found.
+	 * @param options - The interpolation options.
 	 * @see {@link https://www.i18next.com/overview/api#t}
 	 * @returns The localized content.
 	 */
@@ -235,46 +255,28 @@ export class InternationalizationHandler {
 		const Key extends ParseKeys<Ns, TOpt, undefined>,
 		const TOpt extends TOptions = TOptions,
 		Ns extends Namespace = DefaultNamespace,
-		Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-		const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
+		Ret extends TranslationValue<Ns, Key, TOpt> = TranslationValue<Ns, Key, TOpt>,
+		const ActualOptions extends InterpolationMap<Ret> & TOpt = InterpolationMap<Ret> & TOpt
 	>(
 		locale: string,
-		key: string | string[],
+		key: string[] | string,
 		defaultValue: string | undefined,
-		options?: TOpt & $Dictionary
+		options?: $Dictionary & TOpt
 	): TFunctionReturnOptionalDetails<Ret, TOpt>;
 
 	/**
 	 * Localizes a content given one or more keys and i18next options.
-	 * @since 2.0.0
-	 * @param locale The language to be used.
 	 *
-	 * @remark This function also has additional parameters for `key`, `defaultValue`, and `options`, however
-	 * TSDoc does not let us document those while matching proper implementation. See the overloads for this method
-	 * for the documentation on those parameters.
+	 * See the overloads for the supported combinations of `key`, `defaultValue`, and `options`.
 	 *
+	 * Available since 2.0.0.
+	 *
+	 * @param locale - The language to use.
 	 * @see {@link https://www.i18next.com/overview/api#t}
 	 * @returns The localized content.
 	 */
-	public format<
-		const Key extends ParseKeys<Ns, TOpt, undefined>,
-		const TOpt extends TOptions = TOptions,
-		Ns extends Namespace = DefaultNamespace,
-		Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-		const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>,
-		DefaultValue extends string = never
-	>(
-		locale: string,
-		...[key, defaultValueOrOptions, optionsOrUndefined]:
-			| [key: Key | Key[], options?: ActualOptions]
-			| [key: string | string[], options: TOpt & $Dictionary & { defaultValue: string }]
-			| [key: string | string[], defaultValue: DefaultValue | undefined, options?: TOpt & $Dictionary]
-	): TFunctionReturnOptionalDetails<TFunctionProcessReturnValue<$NoInfer<Ret>, DefaultValue>, TOpt> {
-		if (!this.languagesLoaded) throw new Error('Cannot call this method until InternationalizationHandler#init has been called');
-
-		const language = this.languages.get(locale);
-		if (!language) throw new ReferenceError('Invalid language provided');
-
+	public format(locale: string, key: string[] | string, defaultValueOrOptions?: TOptions | string, options?: TOptions): unknown {
+		const language = this.getT(locale);
 		const defaultValue =
 			typeof defaultValueOrOptions === 'string'
 				? defaultValueOrOptions
@@ -282,15 +284,16 @@ export class InternationalizationHandler {
 					? language(this.options.defaultMissingKey, { replace: { key } })
 					: '';
 
-		return language<Key, TOpt, Ret, ActualOptions, DefaultValue>(key, {
+		return language(key, {
 			defaultValue,
-			...((optionsOrUndefined ?? {}) as TOpt)
-		} as TOpt & $Dictionary & { defaultValue: DefaultValue });
+			...(typeof defaultValueOrOptions === 'object' ? defaultValueOrOptions : options)
+		});
 	}
 
 	/**
-	 * @param directory The directory that should be walked.
-	 * @since 3.0.0
+	 * Available since 3.0.0.
+	 *
+	 * @param directory - The directory that should be walked.
 	 */
 	public async walkRootDirectory(directory: PathLike) {
 		const languages = new Set<string>();
@@ -326,14 +329,17 @@ export class InternationalizationHandler {
 			container.logger.info('[i18next-Plugin] Reloaded language resources.');
 		});
 
+		// eslint-disable-next-line promise/prefer-await-to-callbacks
 		result.inspectErr((error) => container.logger.error('[i18next-Plugin]: Failed to reload language resources.', error));
 	}
 
 	/**
-	 * @description Skips any files that don't end with `.json`.
-	 * @param directory The directory that should be walked.
-	 * @param ns The current namespace.
-	 * @since 3.0.0
+	 * Skips files that do not end in `.json`.
+	 *
+	 * Available since 3.0.0.
+	 *
+	 * @param directory - The directory that should be walked.
+	 * @param ns - The current namespace.
 	 */
 	private async *walkLocaleDirectory(directory: string, ns: string): AsyncGenerator<string> {
 		const dir = await opendir(directory);

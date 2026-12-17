@@ -1,4 +1,4 @@
-import { ScheduledTask } from '../structures/ScheduledTask';
+import type { ScheduledTask } from '../structures/ScheduledTask';
 
 /**
  * Events emitted during the process setting up the scheduler and running a task.

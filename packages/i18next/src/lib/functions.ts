@@ -13,7 +13,6 @@ import type {
 } from 'i18next';
 import type {
 	$Dictionary,
-	$SpecialObject,
 	BuilderWithDescription,
 	BuilderWithName,
 	BuilderWithNameAndDescription,
@@ -22,19 +21,25 @@ import type {
 	Target
 } from './types';
 
+type ResolvedValue<Ns extends Namespace, Key, TOpt extends TOptions, Ret = never> = [Ret] extends [never]
+	? TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt>
+	: Ret;
+
 /**
- * Retrieves the language name for a specific target, using {@link InternationalizationHandler.fetchLanguage}.
- * If {@link InternationalizationHandler.fetchLanguage} is not defined or this function returns a nullish value,
+ * Retrieves the language name for a specific target, using `InternationalizationHandler.fetchLanguage`.
+ * If `InternationalizationHandler.fetchLanguage` is not defined or this function returns a nullish value,
  * then there will be a series of fallback attempts in the following descending order:
  * 1. Returns {@link Guild.preferredLocale}.
- * 2. Returns {@link InternationalizationOptions.defaultName} if no guild was provided.
+ * 2. Returns `defaultName` if no guild was provided.
  * 3. Returns `'en-US'` if nothing else was found.
- * @since 2.0.0
- * @param target The target to fetch the language from.
+ *
+ * Available since 2.0.0.
+ *
+ * @param target - The target to fetch the language from.
  * @see {@link resolveLanguage}
  * @returns The name of the language key.
  */
-export function fetchLanguage(target: Target): Promise<string> {
+export async function fetchLanguage(target: Target): Promise<string> {
 	// Handle Interactions:
 	if (target instanceof BaseInteraction) {
 		return resolveLanguage({
@@ -67,8 +72,10 @@ export function fetchLanguage(target: Target): Promise<string> {
 
 /**
  * Retrieves the language-assigned function from i18next designated to a target's preferred language code.
- * @since 2.0.0
- * @param target The target to fetch the language from.
+ *
+ * Available since 2.0.0.
+ *
+ * @param target - The target to fetch the language from.
  * @returns The language function from i18next.
  */
 export async function fetchT(target: Target) {
@@ -77,85 +84,92 @@ export async function fetchT(target: Target) {
 
 /**
  * Resolves a key and its parameters.
- * @since 2.0.0
- * @param target The target to fetch the language key from.
- * @param key The i18next key.
- * @param options The options to be passed to TFunction.
- * @returns The data that `key` held, processed by i18next.
- */
-export async function resolveKey<
-	const Key extends ParseKeys<Ns, TOpt, undefined>,
-	const TOpt extends TOptions = TOptions,
-	Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-	Ns extends Namespace = DefaultNamespace,
-	const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
->(target: Target, key: Key | Key[], options?: ActualOptions): Promise<TFunctionReturnOptionalDetails<Ret, TOpt>>;
-
-/**
- * Resolves a key and its parameters.
- * @since 2.0.0
- * @param target The target to fetch the language key from.
- * @param key The i18next key.
- * @param options The interpolation options as well as a `defaultValue` for the key and any key/value pairs.
- * @returns The data that `key` held, processed by i18next.
- */
-export async function resolveKey<
-	const Key extends ParseKeys<Ns, TOpt, undefined>,
-	const TOpt extends TOptions = TOptions,
-	Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-	Ns extends Namespace = DefaultNamespace,
-	const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
->(target: Target, key: string | string[], options: TOpt & $Dictionary & { defaultValue: string }): Promise<TFunctionReturnOptionalDetails<Ret, TOpt>>;
-
-/**
- * Resolves a key and its parameters.
- * @since 2.0.0
- * @param target The target to fetch the language key from.
- * @param key The i18next key.
- * @param defaultValue The default value to use if the key is not found.
- * @param options The interpolation options.
- * @returns The data that `key` held, processed by i18next.
- */
-export async function resolveKey<
-	const Key extends ParseKeys<Ns, TOpt, undefined>,
-	const TOpt extends TOptions = TOptions,
-	Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
-	Ns extends Namespace = DefaultNamespace,
-	const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
->(target: Target, key: string | string[], defaultValue: string, options?: TOpt & $Dictionary): Promise<TFunctionReturnOptionalDetails<Ret, TOpt>>;
-
-/**
- * Resolves a key and its parameters.
- * @since 2.0.0
- * @param target The target to fetch the language key from.
  *
- * @remark This function also has additional parameters for `key`, `defaultValue`, and `options`, however
- * TSDoc does not let us document those while matching proper implementation. See the overloads for this method
- * for the documentation on those parameters.
+ * Available since 2.0.0.
  *
+ * @param target - The target to fetch the language key from.
+ * @param key - The i18next key.
+ * @param options - The options to be passed to TFunction.
  * @returns The data that `key` held, processed by i18next.
  */
 export async function resolveKey<
 	const Key extends ParseKeys<Ns, TOpt, undefined>,
 	const TOpt extends TOptions = TOptions,
-	Ret extends TFunctionReturn<Ns, AppendKeyPrefix<Key, undefined>, TOpt> = TOpt['returnObjects'] extends true ? $SpecialObject : string,
+	Ret extends ResolvedValue<Ns, Key, TOpt> = never,
 	Ns extends Namespace = DefaultNamespace,
-	const ActualOptions extends TOpt & InterpolationMap<Ret> = TOpt & InterpolationMap<Ret>
+	const ActualOptions extends TOpt = TOpt
 >(
 	target: Target,
-	...[key, defaultValueOrOptions, optionsOrUndefined]:
-		| [key: Key | Key[], options?: ActualOptions]
-		| [key: string | string[], options: TOpt & $Dictionary & { defaultValue: string }]
-		| [key: string | string[], defaultValue: string, options?: TOpt & $Dictionary]
-): Promise<TFunctionReturnOptionalDetails<Ret, TOpt>> {
+	key: Key | Key[],
+	options?: ActualOptions & InterpolationMap<ResolvedValue<Ns, Key, TOpt, Ret>>
+): Promise<TFunctionReturnOptionalDetails<ResolvedValue<Ns, Key, TOpt, Ret>, TOpt>>;
+
+/**
+ * Resolves a key and its parameters.
+ *
+ * Available since 2.0.0.
+ *
+ * @param target - The target to fetch the language key from.
+ * @param key - The i18next key.
+ * @param options - The interpolation options as well as a `defaultValue` for the key and any key/value pairs.
+ * @returns The data that `key` held, processed by i18next.
+ */
+export async function resolveKey<
+	const Key extends ParseKeys<Ns, TOpt, undefined>,
+	const TOpt extends TOptions = TOptions,
+	Ret extends ResolvedValue<Ns, Key, TOpt> = never,
+	Ns extends Namespace = DefaultNamespace,
+	const ActualOptions extends TOpt = TOpt
+>(
+	target: Target,
+	key: string[] | string,
+	options: $Dictionary & ActualOptions & { defaultValue: string }
+): Promise<TFunctionReturnOptionalDetails<ResolvedValue<Ns, Key, TOpt, Ret>, TOpt>>;
+
+/**
+ * Resolves a key and its parameters.
+ *
+ * Available since 2.0.0.
+ *
+ * @param target - The target to fetch the language key from.
+ * @param key - The i18next key.
+ * @param defaultValue - The default value to use if the key is not found.
+ * @param options - The interpolation options.
+ * @returns The data that `key` held, processed by i18next.
+ */
+export async function resolveKey<
+	const Key extends ParseKeys<Ns, TOpt, undefined>,
+	const TOpt extends TOptions = TOptions,
+	Ret extends ResolvedValue<Ns, Key, TOpt> = never,
+	Ns extends Namespace = DefaultNamespace,
+	const ActualOptions extends TOpt = TOpt
+>(
+	target: Target,
+	key: string[] | string,
+	defaultValue: string,
+	options?: $Dictionary & ActualOptions
+): Promise<TFunctionReturnOptionalDetails<ResolvedValue<Ns, Key, TOpt, Ret>, TOpt>>;
+
+/**
+ * Resolves a key and its parameters.
+ *
+ * See the overloads for the supported combinations of `key`, `defaultValue`, and `options`.
+ *
+ * Available since 2.0.0.
+ *
+ * @param target - The target used to resolve the language.
+ * @returns The data that `key` held, processed by i18next.
+ */
+export async function resolveKey(
+	target: Target,
+	key: string[] | string,
+	defaultValueOrOptions?: TOptions | string,
+	optionsOrUndefined?: TOptions
+): Promise<unknown> {
 	const parsedOptions = typeof defaultValueOrOptions === 'string' ? optionsOrUndefined : defaultValueOrOptions;
 	const language = typeof parsedOptions?.lng === 'string' ? parsedOptions.lng : await fetchLanguage(target);
 
-	if (typeof defaultValueOrOptions === 'string') {
-		return container.i18n.format<Key, TOpt, Ns, Ret, ActualOptions>(language, key, defaultValueOrOptions, optionsOrUndefined);
-	}
-
-	return container.i18n.format<Key, TOpt, Ns, Ret, ActualOptions>(language, key, undefined, defaultValueOrOptions);
+	return container.i18n.format(language, key, typeof defaultValueOrOptions === 'string' ? defaultValueOrOptions : undefined, parsedOptions);
 }
 
 /**
@@ -184,8 +198,6 @@ const getLocales = lazy(() => {
 
 			locales.delete(locale);
 		}
-
-		continue;
 	}
 
 	return locales;
@@ -209,7 +221,8 @@ const getDefaultT = lazy(() => {
 
 /**
  * Gets the value and the localizations from a language key.
- * @param key The key to get the localizations from.
+ *
+ * @param key - The key to get the localizations from.
  * @returns The retrieved data.
  * @remarks This should be called **strictly** after loading the locales.
  */
@@ -221,14 +234,15 @@ export function getLocalizedData<const TOpt extends TOptions = TOptions, Ns exte
 
 	return {
 		value: defaultT(key),
-		localizations: Object.fromEntries(Array.from(locales, ([locale, t]) => [locale, t(key)]))
+		localizations: Object.fromEntries(Array.from(locales, ([locale, translate]) => [locale, translate(key)]))
 	};
 }
 
 /**
  * Applies the localized names on the builder, calling `setName` and `setNameLocalizations`.
- * @param builder The builder to apply the localizations to.
- * @param key The key to get the localizations from.
+ *
+ * @param builder - The builder to apply the localizations to.
+ * @param key - The key to get the localizations from.
  * @returns The updated builder.
  */
 export function applyNameLocalizedBuilder<
@@ -243,8 +257,9 @@ export function applyNameLocalizedBuilder<
 
 /**
  * Applies the localized descriptions on the builder, calling `setDescription` and `setDescriptionLocalizations`.
- * @param builder The builder to apply the localizations to.
- * @param key The key to get the localizations from.
+ *
+ * @param builder - The builder to apply the localizations to.
+ * @param key - The key to get the localizations from.
  * @returns The updated builder.
  */
 export function applyDescriptionLocalizedBuilder<
@@ -261,14 +276,11 @@ export function applyDescriptionLocalizedBuilder<
  * Applies the localized names and descriptions on the builder, calling {@link applyNameLocalizedBuilder} and
  * {@link applyDescriptionLocalizedBuilder}.
  *
- * @param builder The builder to apply the localizations to.
- *
- * @param params The root key or the key for the name and description keys.
+ * @param builder - The builder to apply the localizations to.
+ * @param params - The root key or the key for the name and description keys.
  * This needs to be either 1 or 2 parameters.
  * See examples below for more information.
- *
  * @returns The updated builder. You can chain subsequent builder methods on this.
- *
  * @remarks If only 2 parameters were passed, then this function will automatically append `Name` and `Description`
  *  to the root-key (wherein `root-key` is second parameter in the function, after `builder`)
  * passed through the second parameter.
@@ -314,7 +326,7 @@ export function applyLocalizedBuilder<
 	const TOpt extends TOptions = TOptions,
 	Ns extends Namespace = DefaultNamespace,
 	KPrefix = undefined
->(builder: T, ...params: [root: string] | [name: ParseKeys<Ns, TOpt, KPrefix>, description: ParseKeys<Ns, TOpt, KPrefix>]): T {
+>(builder: T, ...params: [name: ParseKeys<Ns, TOpt, KPrefix>, description: ParseKeys<Ns, TOpt, KPrefix>] | [root: string]): T {
 	type LocalKeysType = ParseKeys<Ns, TOpt, KPrefix>;
 
 	const [localeName, localeDescription] =
@@ -329,10 +341,9 @@ export function applyLocalizedBuilder<
 /**
  * Constructs an object that can be passed into `setChoices` for String or Number option with localized names.
  *
- * @param key The i18next key for the name of the select option name.
- * @param options The additional Select Menu options. This should _at least_ include the `value` key.
+ * @param key - The i18next key for the name of the select option name.
+ * @param options - The additional Select Menu options. This should _at least_ include the `value` key.
  * @returns An object with anything provided through {@link createLocalizedChoice.options} with `name` and `name_localizations` added.
- *
  * @example
  * ```typescript
  * export class TypeCommand extends Command {
@@ -354,13 +365,13 @@ export function applyLocalizedBuilder<
  * ```
  */
 export function createLocalizedChoice<
-	ValueType = string | number,
+	ValueType = number | string,
 	const TOpt extends TOptions = TOptions,
 	Ns extends Namespace = DefaultNamespace,
 	KPrefix = undefined
 >(
 	key: ParseKeys<Ns, TOpt, KPrefix>,
-	options: Omit<APIApplicationCommandOptionChoice<ValueType>, 'name' | 'name_localizations'>
+	options: Omit<APIApplicationCommandOptionChoice<ValueType>, 'name_localizations' | 'name'>
 ): APIApplicationCommandOptionChoice<ValueType> {
 	const result = getLocalizedData(key);
 

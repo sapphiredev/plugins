@@ -53,8 +53,8 @@ export class PluginListener extends Listener {
 			pathname = url;
 			querystring = '';
 		} else {
-			pathname = url.substring(0, index);
-			querystring = url.substring(index + 1);
+			pathname = url.slice(0, Math.max(0, index));
+			querystring = url.slice(Math.max(0, index + 1));
 		}
 
 		return { parts: RouterRoot.normalize(pathname), querystring };

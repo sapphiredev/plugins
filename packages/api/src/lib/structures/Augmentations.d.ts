@@ -17,14 +17,12 @@ declare module 'discord.js' {
 	}
 }
 
-declare module '@sapphire/framework' {
+declare module '@sapphire/pieces' {
 	interface StoreRegistryEntries {
 		routes: RouteStore;
 		middlewares: MiddlewareStore;
 	}
-}
 
-declare module '@sapphire/pieces' {
 	interface Container {
 		server: Server;
 	}

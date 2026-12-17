@@ -4,7 +4,7 @@
 
 # @sapphire/plugin-hmr
 
-**Plugin for <a href="https://github.com/sapphiredev/framework">@sapphire/framework</a> for super-speed HMR.**
+**Reload Sapphire pieces during development without restarting the bot.**
 
 [![GitHub](https://img.shields.io/github/license/sapphiredev/plugins)](https://github.com/sapphiredev/plugins/blob/main/LICENSE.md)
 [![npm bundle size](https://img.shields.io/bundlephobia/min/@sapphire/plugin-hmr?logo=webpack&style=flat-square)](https://bundlephobia.com/result?p=@sapphire/plugin-hmr)
@@ -14,20 +14,19 @@
 
 ## Description
 
-This plugin provides a HMR (Hot Module Replacement) feature for @sapphire/framework. This allows you to add, delete, and
-update commands, listeners, and other pieces without having to restart your bot. This allows for rapid iteration and prototyping without your bot slowing you down.
+The plugin watches the paths registered with each Sapphire store after login. If you run compiled JavaScript, keep the compiler in watch mode: the bot reloads the files it actually runs, not the TypeScript sources.
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   Easy to use
+- Reload a command, listener, or other piece when its file changes, and unload it when the file is deleted.
+- Let each store's loader decide which files are pieces. Pass Chokidar options such as `ignored` to narrow what is watched.
+- Use `hmr.silent` to suppress routine reload messages without hiding errors.
 
 ## Installation
 
 `@sapphire/plugin-hmr` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -39,52 +38,22 @@ npm install @sapphire/plugin-hmr @sapphire/framework
 
 ## Usage
 
-### JavaScript
+### JavaScript and TypeScript
 
 In your main or setup file, register the plugin:
 
-```javascript
-require('@sapphire/plugin-hmr/register');
+```typescript
+import '@sapphire/plugin-hmr/register';
 ```
 
-Or if you want to make sure the plugin is only loaded in development, you can register it dynamically like so:
+To load the plugin only in development, register it before creating the client:
 
-```javascript
-require('@sapphire/plugin-hmr/register');
-
-const client = new SapphireClient({
-	/* your bot options */
-	hmr: {
-		enabled: process.env.NODE_ENV === 'development'
-	}
-});
-
-async function main() {
-	await client.login();
+```typescript
+if (process.env.NODE_ENV === 'development') {
+	await import('@sapphire/plugin-hmr/register');
 }
 
-void main();
-```
-
-### TypeScript
-
-In your main or setup file, register the plugin:
-
-```typescript
-import '@sapphire/plugin-hmr/register';
-```
-
-Or if you want to make sure the plugin is only loaded in development, you can register it dynamically like so:
-
-```typescript
-import '@sapphire/plugin-hmr/register';
-
-const client = new SapphireClient({
-	/* your bot options */
-	hmr: {
-		enabled: process.env.NODE_ENV === 'development'
-	}
-});
+const client = new SapphireClient({/* your bot options */});
 
 async function main() {
 	await client.login();
@@ -111,7 +80,7 @@ _Note 2:_ Please do note that because the processes are started simultaneously y
 then run your bot using the dev script. You can replace npm with your package manager of choice.
 
 ```sh
-npm run start
+yarn start
 ```
 
 ## Buy us some doughnuts

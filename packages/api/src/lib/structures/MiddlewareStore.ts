@@ -2,7 +2,7 @@ import { Store } from '@sapphire/pieces';
 import { Middleware } from './Middleware';
 
 /**
- * @since 1.0.0
+ * Available since 1.0.0.
  */
 export class MiddlewareStore extends Store<Middleware, 'middlewares'> {
 	/**
@@ -42,6 +42,6 @@ export class MiddlewareStore extends Store<Middleware, 'middlewares'> {
 
 	public override clear(): void {
 		this.sortedMiddlewares.length = 0;
-		return super.clear();
+		super.clear();
 	}
 }

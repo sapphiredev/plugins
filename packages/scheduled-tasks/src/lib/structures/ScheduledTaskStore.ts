@@ -30,6 +30,6 @@ export class ScheduledTaskStore extends Store<ScheduledTask, 'scheduled-tasks'> 
 
 	public override clear(): void {
 		this.repeatedTasks.length = 0;
-		return super.clear();
+		super.clear();
 	}
 }

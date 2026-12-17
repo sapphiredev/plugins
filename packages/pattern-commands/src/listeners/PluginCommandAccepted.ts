@@ -23,6 +23,7 @@ export class PluginListener extends Listener<typeof PatternCommandEvents.Command
 			return duration;
 		});
 
+		// eslint-disable-next-line promise/prefer-await-to-callbacks
 		result.inspectErr((error) => message.client.emit(PatternCommandEvents.CommandError, error, { ...payload, duration: -1 }));
 
 		message.client.emit(PatternCommandEvents.CommandFinished, message, command, {

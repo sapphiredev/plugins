@@ -1,19 +1,21 @@
 import { Piece } from '@sapphire/pieces';
 import type { Awaitable } from '@sapphire/utilities';
-import type { JobsOptions } from 'bullmq';
+import type { JobsOptions, JobSchedulerTemplateOptions } from 'bullmq';
 import type { ScheduledTasksKeys, ScheduledTasksPayload } from '../types/ScheduledTaskTypes';
 
 /**
- * Represents a scheduled task that can be run at a specified interval or pattern.
- * @abstract
+ * Base class for tasks that run on an interval or a cron pattern.
  */
 export abstract class ScheduledTask<
 	Task extends ScheduledTasksKeys = ScheduledTasksKeys, //
 	Options extends ScheduledTask.Options = ScheduledTask.Options
 > extends Piece<Options, 'scheduled-tasks'> {
 	public readonly interval: number | null;
+
 	public readonly pattern: string | null;
+
 	public readonly timezone: string;
+
 	public readonly customJobOptions?: ScheduledTaskCustomJobOptions;
 
 	public constructor(context: ScheduledTask.LoaderContext, options: ScheduledTaskOptions) {
@@ -32,6 +34,10 @@ export abstract class ScheduledTask<
  */
 export interface ScheduledTaskOptions extends Piece.Options {
 	/**
+	 * Custom options to pass to the job scheduler.
+	 */
+	customJobOptions?: ScheduledTaskCustomJobOptions;
+	/**
 	 * The interval (in milliseconds) at which the task should run.
 	 */
 	interval?: number | null;
@@ -39,14 +45,11 @@ export interface ScheduledTaskOptions extends Piece.Options {
 	 * A cron pattern specifying when the task should run.
 	 */
 	pattern?: string | null;
-	/**
-	 * Custom options to pass to the job scheduler.
-	 */
-	customJobOptions?: ScheduledTaskCustomJobOptions;
 
 	/**
 	 * The timezone to use for the task.
-	 * @default 'UTC'
+	 *
+	 * @defaultValue `'UTC'`
 	 */
 	timezone?: string | null;
 }
@@ -54,22 +57,20 @@ export interface ScheduledTaskOptions extends Piece.Options {
 /**
  * Custom options for a job in a scheduled task.
  */
-export type ScheduledTaskCustomJobOptions = Omit<JobsOptions, 'repeat'>;
+export type ScheduledTaskCustomJobOptions = JobSchedulerTemplateOptions & Pick<JobsOptions, 'jobId'>;
 
 /**
  * The namespace for {@link ScheduledTask}.
  */
-export namespace ScheduledTask {
+export declare namespace ScheduledTask {
 	/**
 	 * The options for a {@link ScheduledTask}.
 	 */
 	export type Options = ScheduledTaskOptions;
 
 	/**
-	 * The context for a {@link ScheduledTask}.
-	 * @deprecated Use {@linkcode LoaderContext} instead.
+	 * The loader context for a {@link ScheduledTask}.
 	 */
-	export type Context = LoaderContext;
 	export type LoaderContext = Piece.LoaderContext<'scheduled-tasks'>;
 	export type JSON = Piece.JSON;
 	export type LocationJSON = Piece.LocationJSON;

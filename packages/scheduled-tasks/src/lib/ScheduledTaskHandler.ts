@@ -1,6 +1,6 @@
 import { container, Result } from '@sapphire/framework';
 import { Stopwatch } from '@sapphire/stopwatch';
-import { Job, Queue, Worker, type JobsOptions, type QueueOptions, isNotConnectionError } from 'bullmq';
+import { type Job, Queue, Worker, type JobsOptions, type QueueOptions, isNotConnectionError } from 'bullmq';
 import type { ScheduledTaskStore } from './structures/ScheduledTaskStore';
 import { ScheduledTaskEvents } from './types/ScheduledTaskEvents';
 import type {
@@ -31,8 +31,9 @@ export class ScheduledTaskHandler {
 	 */
 	public readonly queue: string;
 
-	#client: BullClient;
-	#worker: Worker;
+	readonly #client: BullClient;
+
+	readonly #worker: Worker;
 
 	public constructor(options: ScheduledTaskHandlerOptions) {
 		this.queue = options.queue ?? 'scheduled-tasks';
@@ -92,6 +93,7 @@ export class ScheduledTaskHandler {
 		}
 
 		if (typeof options === 'number') {
+			// eslint-disable-next-line no-param-reassign
 			options = {
 				repeated: false,
 				delay: options
@@ -99,19 +101,22 @@ export class ScheduledTaskHandler {
 		}
 
 		const { repeated, pattern, interval, delay, customJobOptions, timezone } = options;
-		let jobOptions: JobsOptions = {
+
+		if (repeated) {
+			const { jobId, ...jobTemplateOptions } = customJobOptions ?? {};
+			const repeatOptions = interval ? { every: interval } : { pattern, tz: timezone };
+
+			return this.#client.upsertJobScheduler(jobId ?? taskName, repeatOptions, {
+				name: taskName,
+				data: payload,
+				opts: jobTemplateOptions
+			}) as unknown as Promise<ScheduledTasksJob<T>>;
+		}
+
+		const jobOptions: JobsOptions = {
 			delay,
 			...customJobOptions
 		};
-
-		if (repeated) {
-			jobOptions = {
-				...jobOptions,
-				repeat: interval //
-					? { every: interval }
-					: { pattern, tz: timezone }
-			};
-		}
 
 		return this.#client.add(taskName, payload, jobOptions) as Promise<ScheduledTasksJob<T>>;
 	}
@@ -140,6 +145,7 @@ export class ScheduledTaskHandler {
 				}
 			}));
 
+			// eslint-disable-next-line no-param-reassign
 			tasks = repeatedTasks;
 		}
 
@@ -163,7 +169,7 @@ export class ScheduledTaskHandler {
 	 *
 	 * @param options - The options for filtering the list of scheduled tasks.
 	 */
-	public list(options: ScheduledTaskListOptions): Promise<Job<unknown>[]> {
+	public async list(options: ScheduledTaskListOptions): Promise<Job<unknown>[]> {
 		const { types, start, end, asc } = options;
 
 		return this.#client.getJobs(types, start, end, asc);
@@ -174,10 +180,10 @@ export class ScheduledTaskHandler {
 	 *
 	 * @param options - The options for filtering the list of repeated scheduled tasks.
 	 */
-	public listRepeated(options: ScheduledTaskListRepeatedOptions): Promise<ScheduledTaskListRepeatedReturnType> {
+	public async listRepeated(options: ScheduledTaskListRepeatedOptions): Promise<ScheduledTaskListRepeatedReturnType> {
 		const { start, end, asc } = options;
 
-		return this.#client.getRepeatableJobs(start, end, asc);
+		return this.#client.getJobSchedulers(start, end, asc);
 	}
 
 	/**
@@ -196,7 +202,6 @@ export class ScheduledTaskHandler {
 	 * Runs a scheduled task with the given name and payload.
 	 *
 	 * @param task - The name of the scheduled task to run.
-	 *
 	 * @remarks `undefined` will be returned if the task was not found.
 	 */
 	public async run(task: ScheduledTasksResolvable): Promise<number | null | undefined> {
@@ -238,7 +243,8 @@ export class ScheduledTaskHandler {
 		return container.client.stores.get('scheduled-tasks');
 	}
 
-	private resolveTask(task: ScheduledTasksResolvable): ScheduledTasksResolvablePayload {
+	private resolveTask(task: ScheduledTasksResolvable): ScheduledTasksResolvablePayload;
+	private resolveTask(task: ScheduledTasksResolvable): { name: ScheduledTasksKeys; payload: ScheduledTasksPayload | undefined } {
 		if (typeof task === 'string') {
 			return { name: task, payload: undefined };
 		}

@@ -2,7 +2,8 @@ import * as Colorette from 'colorette';
 
 /**
  * Logger utility that applies a style to a string.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export class LoggerStyle {
 	public readonly style: Colorette.Color;
@@ -26,103 +27,114 @@ export class LoggerStyle {
 
 	/**
 	 * Applies the style to a string.
-	 * @since 1.0.0
-	 * @param string The value to apply the style to.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @param string - The value to apply the style to.
 	 */
-	public run(string: string | number) {
+	public run(string: number | string) {
 		return this.style(string);
 	}
 }
 
 /**
  * The options for {@link LoggerStyle}.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface LoggerStyleOptions {
 	/**
+	 * The background color, e.g. `magenta` or `red`.
+	 *
+	 * Available since 1.0.0.
+	 */
+	background?: LoggerStyleBackground;
+
+	/**
 	 * The text effects, e.g. `italic`, `strikethrough`, etc.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	effects?: LoggerStyleEffect[];
 
 	/**
 	 * The text color, e.g. `red` or `yellow`.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	text?: LoggerStyleText;
-
-	/**
-	 * The background color, e.g. `magenta` or `red`.
-	 * @since 1.0.0
-	 */
-	background?: LoggerStyleBackground;
 }
 
 /**
  * The value accepted by {@link LoggerStyle}'s constructor. Read `colorette`'s documentation for more information.
- * @since 1.0.0
- * @seealso https://www.npmjs.com/package/colorette
+ *
+ * Available since 1.0.0.
+ *
+ * @see https://www.npmjs.com/package/colorette
  */
 export type LoggerStyleResolvable = Colorette.Color | LoggerStyleOptions;
 
 /**
  * The text styles.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export enum LoggerStyleEffect {
-	Reset = 'reset',
 	Bold = 'bold',
 	Dim = 'dim',
-	Italic = 'italic',
-	Underline = 'underline',
-	Inverse = 'inverse',
 	Hidden = 'hidden',
-	Strikethrough = 'strikethrough'
+	Inverse = 'inverse',
+	Italic = 'italic',
+	Reset = 'reset',
+	Strikethrough = 'strikethrough',
+	Underline = 'underline'
 }
 
 /**
  * The text colors.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export enum LoggerStyleText {
 	Black = 'black',
-	Red = 'red',
-	Green = 'green',
-	Yellow = 'yellow',
-	Blue = 'blue',
-	Magenta = 'magenta',
-	Cyan = 'cyan',
-	White = 'white',
-	Gray = 'gray',
 	BlackBright = 'blackBright',
-	RedBright = 'redBright',
-	GreenBright = 'greenBright',
-	YellowBright = 'yellowBright',
+	Blue = 'blue',
 	BlueBright = 'blueBright',
-	MagentaBright = 'magentaBright',
+	Cyan = 'cyan',
 	CyanBright = 'cyanBright',
-	WhiteBright = 'whiteBright'
+	Gray = 'gray',
+	Green = 'green',
+	GreenBright = 'greenBright',
+	Magenta = 'magenta',
+	MagentaBright = 'magentaBright',
+	Red = 'red',
+	RedBright = 'redBright',
+	White = 'white',
+	WhiteBright = 'whiteBright',
+	Yellow = 'yellow',
+	YellowBright = 'yellowBright'
 }
 
 /**
  * The background colors.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export enum LoggerStyleBackground {
 	Black = 'bgBlack',
-	Red = 'bgRed',
-	Green = 'bgGreen',
-	Yellow = 'bgYellow',
-	Blue = 'bgBlue',
-	Magenta = 'bgMagenta',
-	Cyan = 'bgCyan',
-	White = 'bgWhite',
 	BlackBright = 'bgBlackBright',
-	RedBright = 'bgRedBright',
-	GreenBright = 'bgGreenBright',
-	YellowBright = 'bgYellowBright',
+	Blue = 'bgBlue',
 	BlueBright = 'bgBlueBright',
-	MagentaBright = 'bgMagentaBright',
+	Cyan = 'bgCyan',
 	CyanBright = 'bgCyanBright',
-	WhiteBright = 'bgWhiteBright'
+	Green = 'bgGreen',
+	GreenBright = 'bgGreenBright',
+	Magenta = 'bgMagenta',
+	MagentaBright = 'bgMagentaBright',
+	Red = 'bgRed',
+	RedBright = 'bgRedBright',
+	White = 'bgWhite',
+	WhiteBright = 'bgWhiteBright',
+	Yellow = 'bgYellow',
+	YellowBright = 'bgYellowBright'
 }

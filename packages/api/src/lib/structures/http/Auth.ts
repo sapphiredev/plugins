@@ -1,5 +1,5 @@
 import { isThenable, type Awaitable } from '@sapphire/utilities';
-import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import {
 	OAuth2Scopes,
 	RouteBases,
@@ -14,37 +14,42 @@ import { fetch } from 'undici';
 export class Auth {
 	/**
 	 * The client's application id, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public id: Snowflake;
 
 	/**
 	 * The name for the cookie, this will be used to identify a Secure HttpOnly cookie.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public cookie: string;
 
 	/**
 	 * The scopes defined at https://discord.com/developers/docs/topics/oauth2#shared-resources-oauth2-scopes.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public scopes: readonly OAuth2Scopes[];
 
 	/**
 	 * The redirect uri.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public redirect: string | undefined;
 
 	/**
 	 * The transformers used for {@link Auth.fetchData}.
-	 * @since 1.4.0
+	 *
+	 * Available since 1.4.0.
 	 */
 	public transformers: LoginDataTransformer[];
 
 	public domainOverwrite: string | null = null;
 
-	#secret: string;
+	readonly #secret: string;
 
 	private constructor(options: ServerOptionsAuth) {
 		this.id = options.id;
@@ -58,7 +63,8 @@ export class Auth {
 
 	/**
 	 * The client secret, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public get secret() {
 		return this.#secret;
@@ -66,8 +72,10 @@ export class Auth {
 
 	/**
 	 * Encrypts an object with aes-256-cbc to use as a token.
-	 * @since 1.0.0
-	 * @param data An object to encrypt
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @param data - An object to encrypt
 	 */
 	public encrypt(data: AuthData): string {
 		const iv = randomBytes(16);
@@ -77,8 +85,10 @@ export class Auth {
 
 	/**
 	 * Decrypts an object with aes-256-cbc to use as a token.
-	 * @since 1.0.0
-	 * @param token An data to decrypt
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @param token - The encrypted token to decrypt.
 	 */
 	public decrypt(token: string): AuthData | null {
 		const [data, iv] = token.split('.');
@@ -95,8 +105,10 @@ export class Auth {
 
 	/**
 	 * Retrieves the data for a specific user.
-	 * @since 1.4.0
-	 * @param token The access token from the user.
+	 *
+	 * Available since 1.4.0.
+	 *
+	 * @param token - The access token from the user.
 	 */
 	public async fetchData(token: string): Promise<LoginData> {
 		// Fetch the information:
@@ -141,118 +153,140 @@ export class Auth {
 
 /**
  * Defines the authentication data, this is to be encrypted and decrypted by the server.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface AuthData {
 	/**
-	 * The user ID.
-	 * @since 1.0.0
-	 */
-	id: string;
-
-	/**
 	 * The timestamp at which the token expires.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	expires: number;
 
 	/**
+	 * The user ID.
+	 *
+	 * Available since 1.0.0.
+	 */
+	id: string;
+
+	/**
 	 * The refresh token.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	refresh: string;
 
 	/**
 	 * The access token.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	token: string;
 }
 
 /**
  * Defines the authentication options.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface ServerOptionsAuth {
 	/**
-	 * The client's application id, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
-	 * @since 1.0.0
-	 */
-	id: Snowflake;
-
-	/**
 	 * The name for the cookie, this will be used to identify a Secure HttpOnly cookie.
-	 * @since 1.0.0
-	 * @default 'SAPPHIRE_AUTH'
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `'SAPPHIRE_AUTH'`
 	 */
 	cookie?: string;
 
 	/**
-	 * The client secret, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
-	 * @since 1.0.0
+	 * The domain that should be used for the cookie. This overwrites the automatic detection of the domain.
+	 *
+	 * To share the cookie between subdomains such as `one.example.com` and `two.example.com`, use `.example.com`.
+	 *
+	 * Available since 2.1.0.
+	 *
+	 * @defaultValue `undefined`
 	 */
-	secret: string;
+	domainOverwrite?: string;
 
 	/**
-	 * The scopes defined at https://discord.com/developers/docs/topics/oauth2#shared-resources-oauth2-scopes.
-	 * @since 1.0.0
-	 * @default [OAuth2Scopes.Identify]
+	 * The client's application id, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
+	 *
+	 * Available since 1.0.0.
 	 */
-	scopes?: OAuth2Scopes[];
+	id: Snowflake;
 
 	/**
-	 * The redirect uri. This will default to {@link OAuth2BodyData.redirectUri} if missing.
-	 * @since 1.0.0
+	 * The redirect uri. This will default to `redirectUri` in the request body if missing.
+	 *
+	 * Available since 1.0.0.
 	 */
 	redirect?: string;
 
 	/**
+	 * The scopes defined at https://discord.com/developers/docs/topics/oauth2#shared-resources-oauth2-scopes.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `[OAuth2Scopes.Identify]`
+	 */
+	scopes?: OAuth2Scopes[];
+
+	/**
+	 * The client secret, this can be retrieved in Discord Developer Portal at https://discord.com/developers/applications.
+	 *
+	 * Available since 1.0.0.
+	 */
+	secret: string;
+	/**
 	 * The login data transformers used for {@link Auth.fetchData}.
-	 * @since 1.4.0
-	 * @default []
+	 *
+	 * Available since 1.4.0.
+	 *
+	 * @defaultValue `[]`
 	 */
 	transformers?: LoginDataTransformer[];
-	/**
-	 * The domain that should be used for the cookie. This overwrites the automatic detection of the domain.
-	 * @remark if you want to support subdomains (`one.example.two` and `two.example.com`) then you need to use prefix your domain with a `.`, for example `.example.com`
-	 * @since 2.1.0
-	 * @default undefined
-	 */
-	domainOverwrite?: string;
 }
 
 /**
  * The login data sent when fetching data from a user.
- * @since 1.4.0
+ *
+ * Available since 1.4.0.
  */
 export interface LoginData {
 	/**
-	 * The user data, defined when the `'identify'` scope is defined.
-	 * @since 1.4.0
+	 * The connections data, defined when the `'connections'` scope is defined.
+	 *
+	 * Available since 1.4.0.
 	 */
-	user?: RESTGetAPICurrentUserResult | null;
+	connections?: RESTGetAPICurrentUserConnectionsResult | null;
 
 	/**
 	 * The guilds data, defined when the `'guilds'` scope is defined.
-	 * @since 1.4.0
+	 *
+	 * Available since 1.4.0.
 	 */
 	guilds?: RESTGetAPICurrentUserGuildsResult | null;
 
 	/**
-	 * The connections data, defined when the `'connections'` scope is defined.
-	 * @since 1.4.0
+	 * The user data, defined when the `'identify'` scope is defined.
+	 *
+	 * Available since 1.4.0.
 	 */
-	connections?: RESTGetAPICurrentUserConnectionsResult | null;
+	user?: RESTGetAPICurrentUserResult | null;
 }
 
 /**
  * A login data transformer.
- * @since 1.4.0
+ *
+ * Available since 1.4.0.
  */
-export interface LoginDataTransformer<T extends LoginData = LoginData> {
-	/**
-	 * Transforms the object by mutating its properties or adding new ones.
-	 * @since 1.4.0
-	 */
-	(data: LoginData): Awaitable<T>;
-}
+/**
+ * Transforms the object by mutating its properties or adding new ones.
+ *
+ * Available since 1.4.0.
+ */
+export type LoginDataTransformer<T extends LoginData = LoginData> = (data: LoginData) => Awaitable<T>;

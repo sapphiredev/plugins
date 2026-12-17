@@ -3,24 +3,28 @@ import { LoggerTimestamp, type LoggerTimestampOptions } from './LoggerTimestamp'
 
 /**
  * Logger utility that stores and applies a full style into the message.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export class LoggerLevel {
 	/**
 	 * The timestamp formatter.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public timestamp: LoggerTimestamp | null;
 
 	/**
 	 * The infix, added between the timestamp and the message.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public infix: string;
 
 	/**
 	 * The style formatter for the message.
-	 * @since 1.0.0
+	 *
+	 * Available since 1.0.0.
 	 */
 	public message: LoggerStyle | null;
 
@@ -46,27 +50,34 @@ export class LoggerLevel {
 
 /**
  * The options for {@link LoggerLevel}.
- * @since 1.0.0
+ *
+ * Available since 1.0.0.
  */
 export interface LoggerLevelOptions {
 	/**
-	 * The timestamp options. Set to `null` to disable timestamp parsing.
-	 * @since 1.0.0
-	 * @default {}
-	 */
-	timestamp?: LoggerTimestampOptions | null;
-
-	/**
 	 * The infix to be included between the timestamp and the message.
-	 * @since 1.0.0
-	 * @default ''
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `''`
 	 */
 	infix?: string;
 
 	/**
 	 * The style options for the message.
-	 * @since 1.0.0
-	 * @default colorette.clear
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `colorette.clear`
 	 */
 	message?: LoggerStyleResolvable | null;
+
+	/**
+	 * The timestamp options. Set to `null` to disable timestamp parsing.
+	 *
+	 * Available since 1.0.0.
+	 *
+	 * @defaultValue `{}`
+	 */
+	timestamp?: LoggerTimestampOptions | null;
 }

@@ -1,6 +1,6 @@
 import type { Command } from '@sapphire/framework';
 
-export type SubcommandMapping = SubcommandMappingMethod | SubcommandMappingGroup;
+export type SubcommandMapping = SubcommandMappingGroup | SubcommandMappingMethod;
 
 export type SubcommandMappingArray = SubcommandMapping[];
 
@@ -14,7 +14,8 @@ interface SubcommandMappingBase {
 	name: string;
 	/**
 	 * Whether this subcommand mapping describes a `'method'` or `'group'`
-	 * @default 'method'
+	 *
+	 * @defaultValue `'method'`
 	 */
 	type?: 'group' | 'method';
 }
@@ -27,21 +28,36 @@ export interface SubcommandMappingMethod
 		SubcommandMappingBase,
 		Pick<
 			Command.Options,
-			| 'preconditions'
-			// The following are shortcuts that expand to preconditions
-			| 'runIn'
-			| 'nsfw'
-			| 'cooldownLimit'
 			| 'cooldownDelay'
-			| 'cooldownScope'
 			| 'cooldownFilteredUsers'
+			| 'cooldownLimit'
+			| 'cooldownScope'
+			| 'nsfw'
+			| 'preconditions'
 			| 'requiredClientPermissions'
 			| 'requiredUserPermissions'
+			| 'runIn'
 		> {
 	/**
-	 * This subcommand mapping describes a subcommand method and can therefore only ever be `'method'`
+	 * The class method to call when invoking this subcommand through a **chat input command**,
+	 * or a callback implementation of the subcommand.
+	 *
+	 * Note that when providing a string you have to first define the method that will be called within your function
+	 * before this will allow any values. This is to ensure that the property is strictly typed to the context of the
+	 * class.
+	 *
+	 * @example
+	 * ```typescript
+	 * chatInputRun: 'runModeratorConfig'
+	 * ```
+	 * @example
+	 * ```typescript
+	 * chatInputRun(interaction: Subcommand.Interaction) {
+	 *    return interaction.reply(`<@${interaction.user.id}> has been granted moderator`);
+	 * }
+	 * ```
 	 */
-	type?: 'method';
+	chatInputRun?: Command['chatInputRun'] | string;
 	/**
 	 * Whether this is the default subcommand when none is provided.
 	 *
@@ -62,7 +78,6 @@ export interface SubcommandMappingMethod
 	 * ```typescript
 	 * messageRun: 'runAdminConfig'
 	 * ```
-	 *
 	 * @example
 	 * ```typescript
 	 * runAdminConfig(message: Message) {
@@ -70,39 +85,22 @@ export interface SubcommandMappingMethod
 	 * }
 	 * ```
 	 */
-	messageRun?: string | Command['messageRun'];
+	messageRun?: Command['messageRun'] | string;
 	/**
-	 * The class method to call when invoking this subcommand through a **chat input command**,
-	 * or a callback implementation of the subcommand.
-	 *
-	 * Note that when providing a string you have to first define the method that will be called within your function
-	 * before this will allow any values. This is to ensure that the property is strictly typed to the context of the
-	 * class.
-	 *
-	 * @example
-	 * ```typescript
-	 * chatInputRun: 'runModeratorConfig'
-	 * ```
-	 *
-	 * @example
-	 * ```typescript
-	 * chatInputRun(interaction: Subcommand.Interaction) {
-	 *    return interaction.reply(`<@${interaction.user.id}> has been granted moderator`);
-	 * }
-	 * ```
+	 * This subcommand mapping describes a subcommand method and can therefore only ever be `'method'`
 	 */
-	chatInputRun?: string | Command['chatInputRun'];
+	type?: 'method';
 }
 
 export interface SubcommandMappingGroup extends SubcommandMappingBase {
 	/**
-	 * This subcommand mapping describes a subcommand group and can therefore only ever be `'group'`
-	 */
-	type: 'group';
-	/**
 	 * The {@link SubcommandMappingMethod}s that are contained within this subcommand group.
 	 */
 	entries: SubcommandMappingMethod[];
+	/**
+	 * This subcommand mapping describes a subcommand group and can therefore only ever be `'group'`
+	 */
+	type: 'group';
 }
 
 // Type aliases

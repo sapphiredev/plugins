@@ -1,6 +1,6 @@
 import { sleep } from '@sapphire/utilities';
 import { OAuth2Routes } from 'discord.js';
-import { stringify } from 'querystring';
+import { stringify } from 'node:querystring';
 import { fetch } from 'undici';
 import { Route } from '../../lib/structures/Route';
 import { HttpCodes } from '../../lib/structures/http/HttpCodes';
@@ -12,10 +12,16 @@ export class PluginRoute extends Route {
 	}
 
 	public override async run(request: Route.Request, response: Route.Response) {
-		if (!request.auth) return response.status(HttpCodes.Unauthorized).json({ error: 'Unauthorized.' });
+		if (!request.auth) {
+			response.status(HttpCodes.Unauthorized).json({ error: 'Unauthorized.' });
+			return;
+		}
 
 		const result = await this.revoke(request.auth.token);
-		if (result.ok) return this.success(response);
+		if (result.ok) {
+			this.success(response);
+			return;
+		}
 
 		// RFC 7009 2.2.1. If the server responds with HTTP status code 503, the client must assume the token still
 		// exists and may retry after a reasonable delay.
@@ -32,7 +38,10 @@ export class PluginRoute extends Route {
 				await sleep(retryAfter);
 
 				const result = await this.revoke(request.auth.token);
-				if (result.ok) return this.success(response);
+				if (result.ok) {
+					this.success(response);
+					return;
+				}
 			}
 		}
 
@@ -42,13 +51,13 @@ export class PluginRoute extends Route {
 		// Note: invalid tokens do not cause an error response since the client cannot handle such an error in a
 		// reasonable way. Moreover, the purpose of the revocation request, invalidating the particular token, is
 		// already achieved.
-		return response.status(HttpCodes.InternalServerError).json({ error: 'Unexpected error from server.' });
+		response.status(HttpCodes.InternalServerError).json({ error: 'Unexpected error from server.' });
 	}
 
 	private success(response: Route.Response) {
 		// Sending an empty cookie with "expires" set to 1970-01-01 makes the browser instantly remove the cookie.
 		response.cookies.remove(this.container.server.auth!.cookie);
-		return response.json({ success: true });
+		response.json({ success: true });
 	}
 
 	private async revoke(token: string) {
@@ -70,26 +79,23 @@ export class PluginRoute extends Route {
 		//
 		// RFC 7009 2.2.
 		// The content of the response body is ignored by the client as all necessary information is conveyed in the response code.
-		const result = await fetch(OAuth2Routes.tokenRevocationURL, {
+		return fetch(OAuth2Routes.tokenRevocationURL, {
 			method: 'POST',
 			body: stringify({
 				token,
-				/* eslint-disable @typescript-eslint/naming-convention */
+
 				client_id: auth.id,
 				client_secret: auth.secret
-				/* eslint-enable @typescript-eslint/naming-convention */
 			}),
 			headers: {
 				'content-type': 'application/x-www-form-urlencoded'
 			}
 		});
-
-		return result;
 	}
 
 	private processRetryAfter(retryAfter: string | null) {
 		// Discord sends Retry-After in seconds, never an HTTP-date, therefore, we will assume this behaviour.
 		// Either way, if it's not present, we will retry in 5 seconds.
-		return retryAfter === null ? 5000 : Number(retryAfter) * 1000;
+		return retryAfter === null ? 5_000 : Number(retryAfter) * 1_000;
 	}
 }

@@ -14,27 +14,26 @@
 
 ## Description
 
-With pattern commands you can define rulesets to which the bot may respond.
+Run a command when an incoming message matches its name or an alias, without requiring the user to type a command prefix.
 
 ## Important notes
 
--   Starting August 31, 2022 this plugin will only work with Message Intent. This is because this plugin relies on scanning messages, which is impossible without the intent.
+- To match ordinary guild messages, enable the `GuildMessages` and `MessageContent` gateway intents. Message Content must also be enabled for your bot in the Discord Developer Portal.
 
 ## Features
 
--   Fully ready for TypeScript!
--   Includes ESM ready entrypoint
--   Type generics for easy extension in TypeScript
--   Input/Output mapping
+- Match literal names and aliases, or use a regular expression written as a string.
+- Give overlapping patterns a `weight`: higher-weight matches are tried first.
+- Use `chance` to respond only some of the time. Global and command-specific preconditions run before a match can execute.
 
 ## Installation
 
 `@sapphire/plugin-pattern-commands` depends on the following packages. Be sure to install these along with this package!
 
--   [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
--   [`@sapphire/utilities`](https://www.npmjs.com/package/@sapphire/utilities)
--   [`@sapphire/stopwatch`](https://www.npmjs.com/package/@sapphire/stopwatch)
--   [`discord.js`](https://www.npmjs.com/package/discord.js)
+- [`@sapphire/framework`](https://www.npmjs.com/package/@sapphire/framework)
+- [`@sapphire/utilities`](https://www.npmjs.com/package/@sapphire/utilities)
+- [`@sapphire/stopwatch`](https://www.npmjs.com/package/@sapphire/stopwatch)
+- [`discord.js`](https://www.npmjs.com/package/discord.js)
 
 You can use the following command to install this package, or replace `npm install` with your package manager of choice.
 
@@ -46,14 +45,14 @@ npm install @sapphire/plugin-pattern-commands @sapphire/framework @sapphire/util
 
 ## Usage
 
--   Paste this in your Bot.ts (or where you initiate your client)
+- Paste this in your Bot.ts (or where you initiate your client)
 
 ```typescript
 import '@sapphire/plugin-pattern-commands/register';
 ```
 
--   Create a new `pattern-commands` directory under `/src`
--   Make your first pattern command:
+- Create a new `pattern-commands` directory under `/src`
+- Make your first pattern command:
 
 ```typescript
 import type { Message } from 'discord.js';
@@ -71,8 +70,8 @@ export class AwooCommand extends PatternCommand {
 }
 ```
 
-In this example there's a 85% chance when your bot will bark at someone who says cat or postman.
-The matcher is case-insensitive and can match at substrings as well (so in the example above the word catnip also can trigger your bot)
+In this example the bot has an 85% chance to bark when the message matches `cat` or `postman`.
+Aliases can match substrings, so `catnip` also matches. Case sensitivity follows the client's `caseInsensitiveCommands` option.
 For aliases you can use regexp as well, but you have to encapsulate them as a string. For example:
 
 ```typescript

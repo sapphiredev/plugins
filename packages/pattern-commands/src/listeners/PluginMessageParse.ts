@@ -1,12 +1,13 @@
 import { isDMChannel, type GuildBasedChannelTypes } from '@sapphire/discord.js-utilities';
 import { Events, Listener } from '@sapphire/framework';
-import { Message, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
+import { type Message, PermissionFlagsBits, PermissionsBitField } from 'discord.js';
 import type { PatternCommandStore } from '../lib/structures/PatternCommandStore';
 import { PatternCommandEvents } from '../lib/utils/PatternCommandEvents';
 import type { PossiblePatternCommand } from '../lib/utils/PatternCommandInterfaces';
 
 export class PluginListener extends Listener<typeof Events.PreMessageParsed> {
 	private readonly requiredPermissions = new PermissionsBitField([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages]).freeze();
+
 	public constructor(context: Listener.LoaderContext) {
 		super(context, { event: Events.PreMessageParsed });
 	}
@@ -52,7 +53,7 @@ export class PluginListener extends Listener<typeof Events.PreMessageParsed> {
 			}
 
 			if (
-				content.match(new RegExp(patternCommand.matchFullName ? `\b${key}\b` : key, client.options.caseInsensitiveCommands ? 'i' : undefined))
+				new RegExp(patternCommand.matchFullName ? `\b${key}\b` : key, client.options.caseInsensitiveCommands ? 'i' : undefined).test(content)
 			) {
 				possiblePatternCommands.push({
 					command: patternCommand,
@@ -72,7 +73,6 @@ export class PluginListener extends Listener<typeof Events.PreMessageParsed> {
 					alias: aliasRegexMatch,
 					weight: patternCommand.weight
 				});
-				continue;
 			}
 		}
 

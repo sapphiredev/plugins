@@ -7,24 +7,30 @@ export interface PatternCommandPrePayload {
 }
 
 export interface PatternCommandPayload {
-	/** The message that triggered this PatternCommand */
-	message: Message;
-	/** The command that is triggered by this PatternCommand */
-	command: PatternCommand;
-	/** The alias of this pattern command */
+	/**
+	 * The alias of this pattern command
+	 */
 	alias: string;
+	/**
+	 * The command that is triggered by this PatternCommand
+	 */
+	command: PatternCommand;
+	/**
+	 * The message that triggered this PatternCommand
+	 */
+	message: Message;
 }
 
 export interface PatternPreCommandRunPayload extends PatternCommandDeniedPayload {}
 
 export interface PatternCommandDeniedPayload extends PatternCommandPayload {
-	parameters: string;
 	context: PatternCommand.RunContext;
+	parameters: string;
 }
 
 export interface PatternCommandAcceptedPayload extends PatternCommandPayload {
-	parameters: string;
 	context: PatternCommand.RunContext;
+	parameters: string;
 }
 
 export interface PatternCommandSuccessPayload extends PatternCommandFinishedPayload {
@@ -41,7 +47,7 @@ export interface PatternCommandErrorPayload extends PatternCommandFinishedPayloa
 export interface PatternCommandNoLuckPayload extends PatternCommandAcceptedPayload {}
 
 export interface PossiblePatternCommand {
-	command: PatternCommand;
 	alias: string;
+	command: PatternCommand;
 	weight: number;
 }
