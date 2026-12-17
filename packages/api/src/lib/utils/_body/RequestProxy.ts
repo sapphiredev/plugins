@@ -86,7 +86,8 @@ export class RequestProxy implements Request {
 	}
 
 	private get bodyResponse(): Response {
-		return (this.#bodyResponse ??= new Response(this.hasBody ? this.createBodyStream() : null));
+		this.#bodyResponse ??= new Response(this.hasBody ? this.createBodyStream() : null);
+		return this.#bodyResponse;
 	}
 
 	private createBodyStream(): ReadableStream<Uint8Array> {
