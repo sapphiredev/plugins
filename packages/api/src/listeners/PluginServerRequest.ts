@@ -53,10 +53,8 @@ export class PluginListener extends Listener {
 			pathname = url;
 			querystring = '';
 		} else {
-			// eslint-disable-next-line unicorn/prefer-string-slice
-			pathname = url.substring(0, index);
-			// eslint-disable-next-line unicorn/prefer-string-slice
-			querystring = url.substring(index + 1);
+			pathname = url.slice(0, Math.max(0, index));
+			querystring = url.slice(Math.max(0, index + 1));
 		}
 
 		return { parts: RouterRoot.normalize(pathname), querystring };

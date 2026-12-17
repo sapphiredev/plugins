@@ -1,5 +1,4 @@
 import { OAuth2Routes, type RESTPostOAuth2AccessTokenResult, type RESTPostOAuth2AccessTokenURLEncodedData } from 'discord.js';
-import { stringify } from 'node:querystring';
 import { fetch } from 'undici';
 import { Route } from '../../lib/structures/Route';
 import { HttpCodes } from '../../lib/structures/http/HttpCodes';
@@ -60,7 +59,7 @@ export class PluginRoute extends Route {
 
 		const result = await fetch(OAuth2Routes.tokenURL, {
 			method: 'POST',
-			body: stringify(data as any),
+			body: new URLSearchParams(data),
 			headers: {
 				'content-type': 'application/x-www-form-urlencoded'
 			}
