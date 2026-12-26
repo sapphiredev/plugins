@@ -22,6 +22,13 @@ export class RouterNode {
 		return this.parent.path;
 	}
 
+	/**
+	 * Whether this node holds no routes.
+	 */
+	public get empty(): boolean {
+		return this.#methods.size === 0;
+	}
+
 	public extractParameters(parts: readonly string[]): Record<string, string> {
 		const parameters: Record<string, string> = {};
 
