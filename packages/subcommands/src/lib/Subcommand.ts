@@ -276,6 +276,20 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 			}
 
 			// We expect a group mapping
+
+			// A group can also be invoked without naming one of its subcommands, in which case the
+			// group's `default` subcommand (if any) should run:
+			if (mapping.type === 'group' && subcommandOrGroup.isSome() && subcommandName.isNone()) {
+				if (mapping.name === subcommandOrGroup.unwrap()) {
+					const defaultMapping = this.#findDefaultSubcommand(mapping.entries);
+
+					if (defaultMapping) {
+						defaultCommand = defaultMapping;
+						matchedWithGroupedSubcommand = true;
+					}
+				}
+			}
+
 			if (mapping.type === 'group' && subcommandOrGroup.isSome() && subcommandName.isSome()) {
 				const unwrappedSubcommandGroupName = subcommandOrGroup.unwrap();
 				const unwrappedSubcommandName = subcommandName.unwrap();
@@ -532,6 +546,20 @@ export class Subcommand<PreParseReturn extends Args = Args, Options extends Subc
 		});
 
 		result.inspectErr((error) => this.container.client.emit(SubcommandPluginEvents.ChatInputSubcommandError, error, payload));
+	}
+
+	#findDefaultSubcommand(mappings: SubcommandMappingMethod[]) {
+		let foundDefault: SubcommandMappingMethod | null = null;
+
+		for (const mapping of mappings) {
+			mapping.type ??= 'method';
+
+			if (mapping.default) {
+				foundDefault = mapping;
+			}
+		}
+
+		return foundDefault;
 	}
 
 	#findSubcommand(mappings: SubcommandMappingMethod[], expectedName: string) {
