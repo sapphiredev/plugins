@@ -1,4 +1,3 @@
-import { isNullish } from '@sapphire/utilities';
 import type { Route } from '../Route';
 import { RouterNode } from './RouterNode';
 
@@ -12,6 +11,18 @@ export class RouterBranch {
 	 * Whether or not the branch is dynamic.
 	 */
 	public readonly dynamic: boolean;
+
+	/**
+	 * Whether or not the branch is a catch-all branch, matching every remaining segment of the path.
+	 *
+	 * Catch-all branches are declared as `[...name]` in a route path, Nuxt-style.
+	 */
+	public readonly catchAll: boolean;
+
+	/**
+	 * The depth of the branch, starting at 0 for the root.
+	 */
+	public readonly depth: number;
 
 	/**
 	 * The parent branch, if any.
@@ -30,11 +41,16 @@ export class RouterBranch {
 
 	private _staticChildren: RouterBranch[] = [];
 	private _dynamicChild: RouterBranch | null = null;
+	private _catchAllChild: RouterBranch | null = null;
 
 	public constructor(name: string, dynamic: boolean, parent: RouterBranch | null) {
-		this.name = name;
+		const catchAll = name.startsWith('[...') && name.endsWith(']');
+
+		this.name = catchAll ? name.slice(4, -1) : name;
 		this.dynamic = dynamic;
+		this.catchAll = catchAll;
 		this.parent = parent;
+		this.depth = parent ? parent.depth + 1 : 0;
 	}
 
 	/**
@@ -50,7 +66,7 @@ export class RouterBranch {
 	 * @version 7.0.0
 	 */
 	public get children(): RouterBranch[] {
-		return this._staticChildren.concat(this._dynamicChild ?? []);
+		return this._staticChildren.concat(this._dynamicChild ?? [], this._catchAllChild ?? []);
 	}
 
 	/**
@@ -58,7 +74,7 @@ export class RouterBranch {
 	 * @version 7.0.0
 	 */
 	public get empty(): boolean {
-		return this._staticChildren.length === 0 && this._dynamicChild === null;
+		return this._staticChildren.length === 0 && this._dynamicChild === null && this._catchAllChild === null;
 	}
 
 	/**
@@ -80,6 +96,7 @@ export class RouterBranch {
 	 * @returns Whether or not the branch matches the name
 	 */
 	public matches(name: string): boolean {
+		if (this.catchAll) return name.length > 0;
 		return this.dynamic || this.name === name;
 	}
 
@@ -90,7 +107,7 @@ export class RouterBranch {
 	 * @returns The string representation of the branch
 	 */
 	public toString(): string {
-		return this.dynamic ? `[${this.name}]` : this.name;
+		return this.catchAll ? `[...${this.name}]` : this.dynamic ? `[${this.name}]` : this.name;
 	}
 
 	public *nodes(): IterableIterator<RouterNode> {
@@ -101,6 +118,10 @@ export class RouterBranch {
 
 		if (this._dynamicChild) {
 			yield* this._dynamicChild.nodes();
+		}
+
+		if (this._catchAllChild) {
+			yield* this._catchAllChild.nodes();
 		}
 	}
 
@@ -126,6 +147,13 @@ export class RouterBranch {
 		}
 
 		const part = parts[index];
+
+		// A catch-all part is terminal and owns every remaining segment of the path:
+		if (part.startsWith('[...') && part.endsWith(']')) {
+			this._catchAllChild ??= new RouterBranch(part, true, this);
+			return this._catchAllChild._add(parts, index + 1, route);
+		}
+
 		const child = this._staticChildren.find((branch) => branch.matches(part));
 		if (child) {
 			return child._add(parts, index + 1, route);
@@ -161,20 +189,33 @@ export class RouterBranch {
 		}
 
 		const part = parts[index];
+
+		// A catch-all part is registered through its own child, never through the dynamic one:
+		if (part.startsWith('[...') && part.endsWith(']')) {
+			if (!this._catchAllChild) return false;
+
+			const removed = this._catchAllChild._remove(parts, index + 1, route);
+			if (removed && this._catchAllChild.empty && this._catchAllChild.node.empty) {
+				this._catchAllChild = null;
+			}
+
+			return removed;
+		}
+
 		const staticChildIndex = this._staticChildren.findIndex((branch) => branch.matches(part));
-		if (staticChildIndex === -1) {
-			const child = this._staticChildren[index];
+		if (staticChildIndex !== -1) {
+			const child = this._staticChildren[staticChildIndex];
 			const removed = child._remove(parts, index + 1, route);
-			if (removed && child.empty) {
+			if (removed && child.empty && child.node.empty) {
 				this._staticChildren = this._staticChildren.filter((branch) => branch !== child);
 			}
 
 			return removed;
 		}
 
-		if (this._dynamicChild) {
+		if (this._dynamicChild?.matches(part)) {
 			const removed = this._dynamicChild._remove(parts, index + 1, route);
-			if (removed && this._dynamicChild.empty) {
+			if (removed && this._dynamicChild.empty && this._dynamicChild.node.empty) {
 				this._dynamicChild = null;
 			}
 
@@ -187,14 +228,20 @@ export class RouterBranch {
 	protected _find(parts: readonly string[], index: number): RouterBranch | null {
 		if (index >= parts.length) return this;
 
+		// A catch-all branch owns every remaining segment, so it never descends further:
+		if (this.catchAll) return this;
+
 		const part = parts[index];
 		const child = this._staticChildren.find((branch) => branch.matches(part)) ?? this._dynamicChild;
 
-		// If a child is not found, return null:
-		if (isNullish(child)) return null;
+		if (child) {
+			const descended = child._find(parts, index + 1);
+			if (descended) return descended;
+		}
 
-		// Continue the search:
-		return child._find(parts, index + 1);
+		// A catch-all child owns every remaining segment of the path, so it only engages
+		// when no static or dynamic child could resolve the rest:
+		return this._catchAllChild;
 	}
 
 	protected _updateSupportedChildrenMethods(): void {
