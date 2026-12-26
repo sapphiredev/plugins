@@ -33,12 +33,14 @@ export class RouterNode {
 		const parameters: Record<string, string> = {};
 
 		let branch: RouterBranch | null = this.parent;
-		let index = parts.length - 1;
 		do {
-			if (branch.dynamic) parameters[branch.name] = parts[index];
+			if (branch.catchAll) {
+				parameters[branch.name] = parts.slice(branch.depth - 1).join('/');
+			} else if (branch.dynamic) {
+				parameters[branch.name] = parts[branch.depth - 1];
+			}
 
 			branch = branch.parent;
-			--index;
 		} while (branch);
 
 		return parameters;
