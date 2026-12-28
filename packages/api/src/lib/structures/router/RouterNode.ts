@@ -22,16 +22,25 @@ export class RouterNode {
 		return this.parent.path;
 	}
 
+	/**
+	 * Whether this node holds no routes.
+	 */
+	public get empty(): boolean {
+		return this.#methods.size === 0;
+	}
+
 	public extractParameters(parts: readonly string[]): Record<string, string> {
 		const parameters: Record<string, string> = {};
 
 		let branch: RouterBranch | null = this.parent;
-		let index = parts.length - 1;
 		do {
-			if (branch.dynamic) parameters[branch.name] = parts[index];
+			if (branch.catchAll) {
+				parameters[branch.name] = parts.slice(branch.depth - 1).join('/');
+			} else if (branch.dynamic) {
+				parameters[branch.name] = parts[branch.depth - 1];
+			}
 
 			branch = branch.parent;
-			--index;
 		} while (branch);
 
 		return parameters;
