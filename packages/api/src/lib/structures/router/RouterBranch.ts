@@ -162,19 +162,19 @@ export class RouterBranch {
 
 		const part = parts[index];
 		const staticChildIndex = this._staticChildren.findIndex((branch) => branch.matches(part));
-		if (staticChildIndex === -1) {
-			const child = this._staticChildren[index];
+		if (staticChildIndex !== -1) {
+			const child = this._staticChildren[staticChildIndex];
 			const removed = child._remove(parts, index + 1, route);
-			if (removed && child.empty) {
+			if (removed && child.empty && child.node.empty) {
 				this._staticChildren = this._staticChildren.filter((branch) => branch !== child);
 			}
 
 			return removed;
 		}
 
-		if (this._dynamicChild) {
+		if (this._dynamicChild?.matches(part)) {
 			const removed = this._dynamicChild._remove(parts, index + 1, route);
-			if (removed && this._dynamicChild.empty) {
+			if (removed && this._dynamicChild.empty && this._dynamicChild.node.empty) {
 				this._dynamicChild = null;
 			}
 
